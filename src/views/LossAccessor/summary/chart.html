@@ -1,0 +1,138 @@
+<script>
+    import axios from 'axios';
+    import Chart from 'chart.js/auto';
+
+    export default {
+        data() {
+            return {
+                chart: null,
+                totalCompanyQuotations: 0,
+                totalLossAccessorQuotations: 0,
+                totalCompletedTasks: 0,
+                pendingTasks: 0, // Already from the API, no need to recalculate
+                monthlyData: []
+            };
+        },
+        methods: {
+            async fetchData() {
+                try {
+                    const response = await axios.get("https://api.insureflow.rw/api/lossAccessor/chart", {
+                        withCredentials: true // Include cookies or other credentials
+                    });
+                    const {
+                        totalCompanyQuotations,
+                        totalLossAccessorQuotations,
+                        totalCompletedTasks,
+                        pendingTasks: apiPendingTasks, // Renamed destructured variable
+                        monthlyData
+                    } = response.data;
+
+                    this.totalCompanyQuotations = totalCompanyQuotations;
+                    this.totalLossAccessorQuotations = totalLossAccessorQuotations;
+                    this.totalCompletedTasks = totalCompletedTasks;
+                    this.pendingTasks = apiPendingTasks; // Direct assignment
+                    this.monthlyData = monthlyData;
+
+                    const months = [
+                        "January", "February", "March", "April", "May", "June",
+                        "July", "August", "September", "October", "November", "December"
+                    ];
+
+                    // Prepare data for chart
+                    const assignedTasks = this.monthlyData.map(item => item.count);
+                    const completedTasks = assignedTasks.map(count => count <= this.totalCompletedTasks ? count : 0); // Map completed tasks based on count
+                    // No need to recalculate pendingTasks, use the API data directly
+                    const pendingTasks = Array(12).fill(this.pendingTasks); // Assign the same pending tasks value across all months
+
+                    this.displayChart(months, assignedTasks, pendingTasks, completedTasks);
+                } catch (error) {
+                    console.error("Error fetching data:", error);
+                }
+            },
+
+            displayChart(months, assignedData, pendingData, completedData) {
+                if (this.chart) this.chart.destroy();
+
+                const ctx = document.getElementById('chart').getContext('2d');
+
+                this.chart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: "Total Assigned Tasks",
+                            data: assignedData,
+                            backgroundColor: 'rgba(255, 255, 0, 0.8)', // Yellow
+                            borderColor: 'rgba(255, 255, 0, 1)', // Yellow border
+                            borderWidth: 1
+                        }, {
+                            label: "Pending Tasks",
+                            data: pendingData,
+                            backgroundColor: 'rgba(255, 165, 0, 0.8)', // Orange
+                            borderColor: 'rgba(255, 165, 0, 1)', // Orange border
+                            borderWidth: 1
+                        }, {
+                            label: "Completed Tasks",
+                            data: completedData,
+                            backgroundColor: 'rgba(0, 128, 0, 0.8)', // Green
+                            borderColor: 'rgba(0, 128, 0, 1)', // Green border
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14,
+                                        weight: 'bold'
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1, // To avoid decimals and show integer values
+                                    precision: 0 // Ensure no decimals are shown
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        },
+        mounted() {
+            this.fetchData();
+        }
+    };
+</script>
+
+<template>
+      <div class="chart-container">
+          <canvas id="chart"></canvas>
+      </div>
+  </template>
+
+<style scoped>
+    .chart-container {
+        width: 100%;
+        /* max-width: 900px; */
+        margin: 5px auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    canvas {
+        width: 100% !important;
+        height: 450px !important;
+        /* Set the height for chart responsiveness */
+        border-radius: 10px;
+    }
+</style>

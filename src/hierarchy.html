@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company History Timeline</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .timeline {
+            position: relative;
+            margin: 50px auto;
+            padding: 20px 0;
+            width: 80%;
+        }
+        
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background-color: #ddd;
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            position: relative;
+            width: 50%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item.left {
+            left: 0;
+            text-align: right;
+        }
+        
+        .timeline-item.right {
+            left: 50%;
+            text-align: left;
+        }
+        
+        .timeline-item .content {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timeline-item.left .content::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: -15px;
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .timeline-item.right .content::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: -15px;
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+    </style>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="timeline">
+        <div class="timeline-item left">
+            <div class="content">
+                <h3>1990</h3>
+                <p>Company was founded and began its journey in the tech industry.</p>
+            </div>
+        </div>
+        <div class="timeline-item right">
+            <div class="content">
+                <h3>2000</h3>
+                <p>Expanded operations internationally, establishing offices in 5 countries.</p>
+            </div>
+        </div>
+        <div class="timeline-item left">
+            <div class="content">
+                <h3>2010</h3>
+                <p>Launched a revolutionary product that became a market leader.</p>
+            </div>
+        </div>
+        <div class="timeline-item right">
+            <div class="content">
+                <h3>2020</h3>
+                <p>Achieved a milestone of 10 million customers worldwide.</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
