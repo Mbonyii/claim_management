@@ -121,8 +121,23 @@
             </tr>
           </tbody>
           <tfoot>
+            <!-- New summary row -->
             <tr>
-              <th colspan="9"><strong>Total:</strong></th>
+              <th>Totals:</th>
+              <td>{{ formatNumberWithCommas(sumUnitPrices) }} RWF</td>
+              <td>{{ formatNumberWithCommas(sumVat) }} RWF</td>
+              <td>{{ sumQuantities }}</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+              <td>{{ formatNumberWithCommas(sumSalvageAmounts) }} RWF</td>
+              <td>{{ formatNumberWithCommas(sumTotalAmounts) }} RWF</td>
+            </tr>
+            <!-- Original grand total row -->
+            <tr>
+              <th colspan="9"><strong>Grand Total:</strong></th>
               <td colspan="2">
                 <strong>{{ formattedGrandTotal }} RWF</strong>
               </td>
@@ -219,6 +234,48 @@
             </div>
           </div>
         </div>
+
+        <!-- <div v-if="parsedSupportingImages.length" class="supporting-images"> -->
+          <h3>Supporting Images</h3>
+          <!-- <div class="grid-containerimage"> -->
+            <div
+              v-for="img in parsedSupportingImages"
+              :key="img.filename"
+              class="image-card"
+              @click="zoomImage(img)"
+            >
+              <!-- <div class="image-wrapper"> -->
+                <img
+                  :src="`${BASE_URL}${img.filename || 'placeholder.png'}`"
+                  alt="Supporting Image"
+                />
+                <p>{{ img.description || "No description available" }}</p>
+              <!-- </div> -->
+            <!-- </div> -->
+          <!-- </div> -->
+        </div>
+
+        <!-- Salvage Items Images -->
+        <!-- <div v-if="salvageItemsWithImages.length" class="card"> -->
+        <h5 class="card-title mb-3" style="margin-top: 1rem !important">
+          Salvage Items Images
+        </h5>
+        <!-- <div class="grid-containerimage"> -->
+          <div
+            v-for="(item, index) in salvageItemsWithImages"
+            :key="index"
+            class="image-card"
+            @click="zoomImage(item.image)"
+          >
+            <!-- <div class="image-wrapper"> -->
+              <img
+                :src="`${BASE_URL}${item.image.filename}`"
+                alt="Salvage Item Image"
+              />
+              <p>{{ item.name || "No description available" }}</p>
+            <!-- </div> -->
+          <!-- </div> -->
+        </div>
       </div>
 
       <div class="export-buttons">
@@ -239,47 +296,7 @@
       <!-- Supporting Images -->
 
       <div class="card">
-        <div v-if="parsedSupportingImages.length" class="supporting-images">
-          <h3>Supporting Images</h3>
-          <div class="grid-containerimage">
-            <div
-              v-for="img in parsedSupportingImages"
-              :key="img.filename"
-              class="image-card"
-              @click="zoomImage(img)"
-            >
-              <div class="image-wrapper">
-                <img
-                  :src="`${BASE_URL}${img.filename || 'placeholder.png'}`"
-                  alt="Supporting Image"
-                />
-                <p>{{ img.description || "No description available" }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Salvage Items Images -->
-        <!-- <div v-if="salvageItemsWithImages.length" class="card"> -->
-        <h5 class="card-title mb-3" style="margin-top: 1rem !important">
-          Salvage Items Images
-        </h5>
-        <div class="grid-containerimage">
-          <div
-            v-for="(item, index) in salvageItemsWithImages"
-            :key="index"
-            class="image-card"
-            @click="zoomImage(item.image)"
-          >
-            <div class="image-wrapper">
-              <img
-                :src="`${BASE_URL}${item.image.filename}`"
-                alt="Salvage Item Image"
-              />
-              <p>{{ item.name || "No description available" }}</p>
-            </div>
-          </div>
-        </div>
+        
         <!-- </div> -->
         <!-- Supporting Documents -->
         <div
@@ -454,6 +471,43 @@ export default {
     // Calculate total for each item and sum up for all salvage items
     totalWithoutVAT() {
       return this.salvageItems.reduce((sum, item) => sum + item.totalPrice, 0);
+    },
+
+    sumUnitPrices() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.unitPrice || 0),
+        0
+      );
+    },
+
+    sumVat() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.unitPrice * 0.18 || 0),
+        0
+      );
+    },
+
+    sumQuantities() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.quantity || 0),
+        0
+      );
+    },
+
+    sumSalvageAmounts() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.amount || 0),
+        0
+      );
+    },
+
+    sumTotalAmounts() {
+      return this.salvageItems.reduce((sum, item) => {
+        const itemTotal =
+          (item.unitPrice + item.unitPrice * 0.18) * item.quantity +
+          (item.amount || 0);
+        return sum + (itemTotal || 0);
+      }, 0);
     },
 
     formattedSalvageItems() {
@@ -718,6 +772,10 @@ export default {
     body { font-size: 12px !important; }
     table { font-size: 10px !important; }
     h1, h2, h3 { font-size: 14px !important; }
+    img{width: 100%}
+    .grid-containerimage{width: 100%}
+    .image-wrapper{width: 100%}
+    .
   `;
       document.head.appendChild(style);
 

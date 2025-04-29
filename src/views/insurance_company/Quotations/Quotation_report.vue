@@ -121,8 +121,23 @@
             </tr>
           </tbody>
           <tfoot>
+            <!-- New summary row -->
             <tr>
-              <th colspan="9"><strong>Total:</strong></th>
+              <th>Totals:</th>
+              <td>{{ formatNumberWithCommas(sumUnitPrices) }} RWF</td>
+              <td>{{ formatNumberWithCommas(sumVat) }} RWF</td>
+              <td>{{ sumQuantities }}</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+              <td>{{ formatNumberWithCommas(sumSalvageAmounts) }} RWF</td>
+              <td>{{ formatNumberWithCommas(sumTotalAmounts) }} RWF</td>
+            </tr>
+            <!-- Original grand total row -->
+            <tr>
+              <th colspan="9"><strong>Grand Total:</strong></th>
               <td colspan="2">
                 <strong>{{ formattedGrandTotal }} RWF</strong>
               </td>
@@ -219,6 +234,48 @@
             </div>
           </div>
         </div>
+
+        <!-- <div v-if="parsedSupportingImages.length" class="supporting-images"> -->
+          <h3>Supporting Images</h3>
+          <!-- <div class="grid-containerimage"> -->
+            <div
+              v-for="img in parsedSupportingImages"
+              :key="img.filename"
+              class="image-card"
+              @click="zoomImage(img)"
+            >
+              <!-- <div class="image-wrapper"> -->
+                <img
+                  :src="`${BASE_URL}${img.filename || 'placeholder.png'}`"
+                  alt="Supporting Image"
+                />
+                <p>{{ img.description || "No description available" }}</p>
+              <!-- </div> -->
+            <!-- </div> -->
+          <!-- </div> -->
+        </div>
+
+        <!-- Salvage Items Images -->
+        <!-- <div v-if="salvageItemsWithImages.length" class="card"> -->
+        <h5 class="card-title mb-3" style="margin-top: 1rem !important">
+          Salvage Items Images
+        </h5>
+        <!-- <div class="grid-containerimage"> -->
+          <div
+            v-for="(item, index) in salvageItemsWithImages"
+            :key="index"
+            class="image-card"
+            @click="zoomImage(item.image)"
+          >
+            <!-- <div class="image-wrapper"> -->
+              <img
+                :src="`${BASE_URL}${item.image.filename}`"
+                alt="Salvage Item Image"
+              />
+              <p>{{ item.name || "No description available" }}</p>
+            <!-- </div> -->
+          <!-- </div> -->
+        </div>
       </div>
 
       <div class="export-buttons">
@@ -236,50 +293,7 @@
         </button>
       </div>
       <br />
-      <!-- Supporting Images -->
-
       <div class="card">
-        <div v-if="parsedSupportingImages.length" class="supporting-images">
-          <h3>Supporting Images</h3>
-          <div class="grid-containerimage">
-            <div
-              v-for="img in parsedSupportingImages"
-              :key="img.filename"
-              class="image-card"
-              @click="zoomImage(img)"
-            >
-              <div class="image-wrapper">
-                <img
-                  :src="`${BASE_URL}${img.filename || 'placeholder.png'}`"
-                  alt="Supporting Image"
-                />
-                <p>{{ img.description || "No description available" }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Salvage Items Images -->
-        <!-- <div v-if="salvageItemsWithImages.length" class="card"> -->
-        <h5 class="card-title mb-3" style="margin-top: 1rem !important">
-          Salvage Items Images
-        </h5>
-        <div class="grid-containerimage">
-          <div
-            v-for="(item, index) in salvageItemsWithImages"
-            :key="index"
-            class="image-card"
-            @click="zoomImage(item.image)"
-          >
-            <div class="image-wrapper">
-              <img
-                :src="`${BASE_URL}${item.image.filename}`"
-                alt="Salvage Item Image"
-              />
-              <p>{{ item.name || "No description available" }}</p>
-            </div>
-          </div>
-        </div>
         <!-- </div> -->
         <!-- Supporting Documents -->
         <div
@@ -454,6 +468,43 @@ export default {
     // Calculate total for each item and sum up for all salvage items
     totalWithoutVAT() {
       return this.salvageItems.reduce((sum, item) => sum + item.totalPrice, 0);
+    },
+
+    sumUnitPrices() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.unitPrice || 0),
+        0
+      );
+    },
+
+    sumVat() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.unitPrice * 0.18 || 0),
+        0
+      );
+    },
+
+    sumQuantities() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.quantity || 0),
+        0
+      );
+    },
+
+    sumSalvageAmounts() {
+      return this.salvageItems.reduce(
+        (sum, item) => sum + (item.amount || 0),
+        0
+      );
+    },
+
+    sumTotalAmounts() {
+      return this.salvageItems.reduce((sum, item) => {
+        const itemTotal =
+          (item.unitPrice + item.unitPrice * 0.18) * item.quantity +
+          (item.amount || 0);
+        return sum + (itemTotal || 0);
+      }, 0);
     },
 
     formattedSalvageItems() {
@@ -695,34 +746,71 @@ export default {
       modal.show();
     },
     async exportFullReport() {
-      const element = document.getElementById("quotation-report");
-      const opt = {
-        margin: 0.4, // Reduced margin
-        filename: "quotation-report.pdf",
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: {
-          scale: 2, // Increase scale for better quality
-          useCORS: true, // Allow cross-origin images
-          logging: true, // Enable logging for debugging
-        },
-        jsPDF: {
-          unit: "in",
-          format: "a4",
-          orientation: "portrait",
-        },
-      };
-
-      // Ensure fonts are consistent
-      const style = document.createElement("style");
-      style.innerHTML = `
+  // Create a clone of the report element to avoid modifying the original
+  const element = document.getElementById("quotation-report");
+  const clone = element.cloneNode(true);
+  
+  // Add styles to ensure proper printing
+  const style = document.createElement("style");
+  style.innerHTML = `
     body { font-size: 12px !important; }
-    table { font-size: 10px !important; }
+    table { font-size: 10px !important; border-collapse: collapse; }
     h1, h2, h3 { font-size: 14px !important; }
+    .grid-containerimage { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .image-card { 
+      page-break-inside: avoid; 
+      break-inside: avoid;
+      margin-bottom: 10px;
+    }
+    .image-wrapper img { 
+      max-width: 100%; 
+      height: auto; 
+    }
+    @page { size: A4; margin: 10mm; }
   `;
-      document.head.appendChild(style);
-
-      html2pdf().from(element).set(opt).save();
+  
+  // Create a new div to hold everything
+  const printDiv = document.createElement("div");
+  printDiv.appendChild(style);
+  printDiv.appendChild(clone);
+  
+  // Temporarily add to document
+  document.body.appendChild(printDiv);
+  
+  const opt = {
+    margin: 0.4,
+    filename: "quotation-report.pdf",
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      logging: true,
+      allowTaint: true,
+      scrollX: 0,
+      scrollY: 0,
     },
+    jsPDF: {
+      unit: "in",
+      format: "a4",
+      orientation: "portrait",
+    },
+    pagebreak: { mode: ['avoid-all', 'css'] }
+  };
+
+  try {
+    await html2pdf().set(opt).from(printDiv).save();
+  } catch (error) {
+    console.error("Error generating PDF:", error);
+  } finally {
+    // Clean up
+    document.body.removeChild(printDiv);
+  }
+},
     exportSalvageDetails() {
       const worksheet = XLSX.utils.json_to_sheet(this.salvageItems);
       const workbook = XLSX.utils.book_new();

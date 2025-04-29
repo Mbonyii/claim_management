@@ -16175,3 +16175,31 @@ span.flatpickr-weekday {
   transform: scale(1.1);
 }
 /*# sourceMappingURL=app.min.css.map */
+
+
+/* Add these styles to your existing styles */
+.supporting-images, .salvage-images {
+  page-break-inside: avoid;
+  break-inside: avoid;
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+.grid-containerimage {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.image-card {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.image-wrapper img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}

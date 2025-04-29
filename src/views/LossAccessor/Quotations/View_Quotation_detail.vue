@@ -1224,9 +1224,42 @@
                 <i class="ri ri-add-line"></i> Add More Row
               </button>
             </div>
-            <button type="submit" class="btn btn-primary">
-              {{ buttonText }}
-            </button>
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <button
+                type="button"
+                class="btn btn-outline-secondary me-2"
+                @click="loadFormFromLocalStorage"
+                v-if="!isSubmitting"
+              >
+                <i class="ri-download-line"></i> Load Draft
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                :disabled="isSubmitting"
+              >
+                <span v-if="isSubmitting">
+                  <span
+                    class="spinner-border spinner-border-sm"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  Submitting...
+                </span>
+                <span v-else>
+                  {{ buttonText }}
+                </span>
+              </button>
+
+              <div v-if="lastSavedTime" class="text-muted small">
+                Last saved: {{ lastSavedTime }}
+              </div>
+            </div>
+
+            <div v-if="submitError" class="alert alert-danger mt-3">
+              {{ submitError }}
+            </div>
           </form>
         </div>
       </div>
@@ -1236,7 +1269,7 @@
 
 <script>
 import { QuotationService } from "../../../services/LossAccessor/quotation";
-import Swal from "sweetalert2"; // SweetAlert for notifications
+import Swal from "sweetalert2";
 import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -1245,8 +1278,8 @@ export default {
   name: "QuotationDetail",
   data() {
     return {
-      quotation: {}, // Fetched data
-      selectedFile: null, // File for preview
+      quotation: {},
+      selectedFile: null,
       countdown: {
         days: 0,
         hours: 0,
@@ -1259,7 +1292,11 @@ export default {
       suggestions: [],
       showSuggestions: false,
       highlightedIndex: -1,
-      activeInputIndex: null, // Track the active input field
+      activeInputIndex: null,
+      isSubmitting: false,
+      submitError: null,
+      lastSavedTime: null,
+      storageKey: null,
       form: {
         accidentDescription: "",
         courseOfAccident: "",
@@ -1285,12 +1322,8 @@ export default {
         total_deviation: "",
         deviation_descriptions: "",
 
-        supportingDocuments: [
-          { file: null, preview: null }, // Starting row for supporting documents
-        ],
-        supportingImages: [
-          { file: null, description: "", preview: null }, // Starting row for supporting images
-        ],
+        supportingDocuments: [{ file: null, preview: null }],
+        supportingImages: [{ file: null, description: "", preview: null }],
         salvageRows: [
           {
             itemName: "",
@@ -1307,7 +1340,7 @@ export default {
           },
         ],
       },
-      countdownPassed: false, // To track if the deadline has passed
+      countdownPassed: false,
       intervalId: null,
     };
   },
@@ -1329,14 +1362,12 @@ export default {
     },
 
     shouldShowAuthenticity() {
-      // Show Authenticity column only if all rows are "replace" and "brandNew"
       return this.form.salvageRows.every(
         (row) => row.action === "replace" && row.condition === "brandNew"
       );
     },
     parsedSupportingDocuments() {
       try {
-        // Check if supportingDocuments is a string or an array/object
         return typeof this.quotation.supportingDocuments === "string"
           ? JSON.parse(this.quotation.supportingDocuments)
           : this.quotation.supportingDocuments || [];
@@ -1346,55 +1377,147 @@ export default {
       }
     },
   },
+  watch: {
+    form: {
+      handler(newVal) {
+        if (this.storageKey) {
+          this.saveFormToLocalStorage();
+        }
+      },
+      deep: true,
+    },
+  },
   methods: {
-    // Track which input is active
+    getStorageKey() {
+      return `quotationForm_${this.$route.params.id}`;
+    },
+    // New auto-save methods
+    saveFormToLocalStorage() {
+      try {
+        const formToSave = {
+          ...this.form,
+          supportingDocuments: this.form.supportingDocuments.map((doc) => ({
+            preview: doc.preview ? doc.preview.split("/").pop() : null,
+          })),
+          supportingImages: this.form.supportingImages.map((img) => ({
+            description: img.description,
+            preview: img.preview ? img.preview.split("/").pop() : null,
+          })),
+          salvageRows: this.form.salvageRows.map((row) => ({
+            ...row,
+            preview: row.preview ? row.preview.split("/").pop() : null,
+          })),
+        };
+
+        localStorage.setItem(this.storageKey, JSON.stringify(formToSave));
+        this.lastSavedTime = new Date().toLocaleTimeString();
+      } catch (error) {
+        console.error("Error saving form to local storage:", error);
+      }
+    },
+
+    loadFormFromLocalStorage() {
+      if (!this.storageKey) return;
+
+      const savedForm = localStorage.getItem(this.storageKey);
+      if (savedForm) {
+        try {
+          const parsedForm = JSON.parse(savedForm);
+
+          this.form.supportingDocuments = parsedForm.supportingDocuments.map(
+            (doc) => ({
+              ...doc,
+              file: null,
+              preview: doc.preview ? this.fileUrl(doc.preview) : null,
+            })
+          );
+
+          this.form.supportingImages = parsedForm.supportingImages.map(
+            (img) => ({
+              ...img,
+              file: null,
+              preview: img.preview ? this.fileUrl(img.preview) : null,
+            })
+          );
+
+          this.form.salvageRows = parsedForm.salvageRows.map((row) => ({
+            ...row,
+            image: null,
+            preview: row.preview ? this.fileUrl(row.preview) : null,
+          }));
+
+          const {
+            supportingDocuments,
+            supportingImages,
+            salvageRows,
+            ...rest
+          } = parsedForm;
+          this.form = { ...this.form, ...rest };
+
+          Swal.fire({
+            icon: "success",
+            title: "Draft loaded",
+            text: "Your unsaved changes have been restored",
+            timer: 2000,
+            showConfirmButton: false,
+          });
+        } catch (error) {
+          console.error("Error loading form:", error);
+        }
+      } else {
+        Swal.fire({
+          icon: "info",
+          title: "No draft found",
+          text: "There are no unsaved changes to restore",
+          timer: 2000,
+          showConfirmButton: false,
+        });
+      }
+    },
+
+    clearPersistedForm() {
+      if (this.storageKey) {
+        localStorage.removeItem(this.storageKey);
+      }
+    },
+
+    // Existing methods remain the same until saveData()
     setActiveInput(index) {
       this.activeInputIndex = index;
     },
 
     formatNumberWithCommas(value) {
       if (value === null || value === undefined) return "";
-      // Remove all non-digit characters
       const num = value.toString().replace(/\D/g, "");
-      // Add commas as thousands separators
       return num.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     },
 
     parseFormattedNumber(formattedValue) {
       if (formattedValue === null || formattedValue === undefined) return 0;
-      // Remove all non-digit characters and parse to number
       return parseInt(formattedValue.toString().replace(/\D/g, "")) || 0;
     },
 
     handleNumberInput(event, field, index = null) {
-      // Get the raw input value
       let rawValue = event.target.value;
-
-      // Format the number with commas
       const formattedValue = this.formatNumberWithCommas(rawValue);
-
-      // Update the displayed value
       event.target.value = formattedValue;
 
-      // Update the model with the parsed number
       if (index !== null) {
-        // For array items (like salvageRows)
         this.form.salvageRows[index][field] =
           this.parseFormattedNumber(formattedValue);
       } else {
-        // For direct form fields
         this.form[field] = this.parseFormattedNumber(formattedValue);
       }
     },
+
     ensureEmptyDocumentRow() {
       if (this.form.supportingDocuments.length === 0) {
         this.form.supportingDocuments.push({ file: null, preview: null });
       }
     },
 
-    // Fetch suggestions only for the active input
     async fetchSuggestions(index) {
-      if (this.activeInputIndex !== index) return; // Ensure only the active input fetches suggestions
+      if (this.activeInputIndex !== index) return;
 
       const row = this.form.salvageRows[index];
       if (!row || !row.itemName) {
@@ -1423,32 +1546,29 @@ export default {
       }
     },
 
-    // Select a suggestion for the current input
     selectSuggestion(suggestionIndex, inputIndex) {
-      if (this.activeInputIndex !== inputIndex) return; // Ensure selection happens only for the active input
+      if (this.activeInputIndex !== inputIndex) return;
       const suggestion = this.suggestions[suggestionIndex];
       this.form.salvageRows[inputIndex].itemName = suggestion.itemName;
       this.suggestions = [];
       this.showSuggestions = false;
-      this.activeInputIndex = null; // Clear active input
+      this.activeInputIndex = null;
     },
 
-    // Method to navigate to the 'View Report' page with hidden URL
     navigateToReport() {
-      const quotationId = this.quotation.id; // Assuming 'id' is the quotation ID
-      const encodedId = btoa(quotationId); // Encoding the ID for URL
+      const quotationId = this.quotation.id;
+      const encodedId = btoa(quotationId);
       this.$router.push({
         name: "review-Accessor-report",
         params: { id: encodedId },
       });
     },
+
     async fetchQuotationReport() {
       try {
-        // const hashedId = this.$route.params.id; // Get the id from route params
-        // const id = atob(hashedId); // Decode the id if necessary
         const id = this.$route.params.id;
         const data = await QuotationService.fetchQuotationReport(id);
-        this.data = data; // Set the fetched data
+        this.data = data;
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -1481,9 +1601,8 @@ export default {
         if (file) {
           this.form.supportingDocuments[index].file = file;
           this.form.supportingDocuments[index].preview =
-            URL.createObjectURL(file); // Create a preview URL
+            URL.createObjectURL(file);
         } else {
-          // Retain the existing file if no new file is selected
           this.form.supportingDocuments[index].file =
             this.form.supportingDocuments[index].file || null;
           this.form.supportingDocuments[index].preview =
@@ -1492,9 +1611,8 @@ export default {
       } else if (type === "image") {
         if (file) {
           this.form.supportingImages[index].file = file;
-          this.form.supportingImages[index].preview = URL.createObjectURL(file); // Create a preview URL
+          this.form.supportingImages[index].preview = URL.createObjectURL(file);
         } else {
-          // Retain the existing image if no new image is selected
           this.form.supportingImages[index].file =
             this.form.supportingImages[index].file || null;
           this.form.supportingImages[index].preview =
@@ -1503,21 +1621,19 @@ export default {
       }
     },
 
-    // Handles file upload for the "Image" field
     handleFileUpload(event, index) {
       const file = event.target.files[0];
       if (file) {
         this.form.salvageRows[index].image = file;
-        this.form.salvageRows[index].preview = URL.createObjectURL(file); // Create a preview URL
+        this.form.salvageRows[index].preview = URL.createObjectURL(file);
       } else {
-        // Retain the existing file if no new file is selected
         this.form.salvageRows[index].image =
           this.form.salvageRows[index].image || null;
         this.form.salvageRows[index].preview =
           this.form.salvageRows[index].preview || null;
       }
     },
-    // Updates the total items, amount, and taxes
+
     updateTotals() {
       this.totalItems = this.form.salvageRows.length;
       this.totalAmount = this.form.salvageRows.reduce(
@@ -1528,7 +1644,6 @@ export default {
       this.totalTaxes = this.totalAmount * 0.18;
     },
 
-    // Resets the condition when the action is changed
     resetCondition(row) {
       if (row.action === "repair") {
         row.condition = "";
@@ -1552,156 +1667,148 @@ export default {
       });
       this.updateTotals();
     },
-    // Removes a row from the table
+
     removeSalvageRow(index) {
       this.form.salvageRows.splice(index, 1);
       this.updateTotals();
     },
 
     goBack() {
-      this.$router.go(-1); // Navigate to the previous page
+      this.$router.go(-1);
     },
 
+    // Updated saveData method with new functionality
     async saveData() {
-      const formData = new FormData();
+      if (this.isSubmitting) return;
 
-      // Append text fields
-      const textFields = {
-        accidentDescription: this.form.accidentDescription,
-        courseOfAccident: this.form.courseOfAccident,
-        policyInvestigation: this.form.policyInvestigation,
-        thirdPartyAspect: this.form.thirdPartyAspect,
-        policyLiability: this.form.policyLiability,
-        survey: this.form.survey,
-        adequacySumInsured: this.form.adequacySumInsured,
-        conclusion: this.form.conclusion,
-        recommendation: this.form.recommendation,
-        incidentDetails: this.form.incidentDetails,
-        driverWitnessInfo: this.form.driverWitnessInfo,
-        regulatoryCompliance: this.form.regulatoryCompliance,
-        total_deviation: this.form.total_deviation,
-        deviation_descriptions: this.form.deviation_descriptions,
-        carmodel: this.form.carmodel,
-        chasisnumber: this.form.chasisnumber,
-        garage: this.form.garage,
-        carmake: this.form.carmake,
-        bodyinjury: this.form.bodyinjury,
-        caryear: this.form.caryear,
-        thirdparty: this.form.thirdparty,
-        dateofloss: this.form.dateofloss,
-        driver: this.form.driver,
-      };
+      this.isSubmitting = true;
+      this.submitError = null;
 
-      // Append text fields to FormData
-      Object.keys(textFields).forEach((key) => {
-        formData.append(key, textFields[key]);
-      });
-
-      // Supporting Documents
-      const existingSupportingDocuments = this.form.supportingDocuments
-        .filter((doc) => !doc.file && doc.preview) // Only include existing files
-        .map((doc) => ({
-          filename: doc.preview.split("/").pop(), // Extract filename from URL
-        }));
-
-      formData.append(
-        "existingSupportingDocuments",
-        JSON.stringify(existingSupportingDocuments)
-      );
-
-      this.form.supportingDocuments.forEach((doc, index) => {
-        if (doc.file instanceof File) {
-          formData.append("supportingDocuments", doc.file); // Append new file
-        }
-        formData.append(
-          `supportingDocumentDescriptions[${index}]`,
-          doc.description || ""
-        ); // Append description
-      });
-
-      // Supporting Images
-      const existingSupportingImages = this.form.supportingImages
-        .filter((img) => !img.file && img.preview) // Only include existing files
-        .map((img) => ({
-          filename: img.preview.split("/").pop(), // Extract filename from URL
-          description: img.description || "",
-        }));
-
-      formData.append(
-        "existingSupportingImages",
-        JSON.stringify(existingSupportingImages)
-      );
-
-      this.form.supportingImages.forEach((img, index) => {
-        if (img.file instanceof File) {
-          formData.append("supportingImages", img.file); // Append new image
-        }
-        formData.append(
-          `supportingImageDescriptions[${index}]`,
-          img.description || ""
-        ); // Append description
-      });
-
-      // Salvage Rows
-      const existingSalvageImages = this.form.salvageRows
-        .filter((row) => !row.image && row.preview) // Only include existing files
-        .map((row) => ({
-          filename: row.preview.split("/").pop(), // Extract filename from URL
-        }));
-
-      formData.append(
-        "existingSalvageImages",
-        JSON.stringify(existingSalvageImages)
-      );
-
-      this.form.salvageRows.forEach((row, index) => {
-        // Append salvage row JSON as a string
-        formData.append(
-          `salvageRows[${index}]`,
-          JSON.stringify({
-            itemName: row.itemName,
-            unitPrice: row.unitPrice,
-            quantity: row.quantity,
-            action: row.action,
-            salvageAmount: row.salvageAmount,
-            condition: row.condition,
-            Authenticity: row.Authenticity,
-            spareNumber: row.spareNumber,
-            sparePart: row.sparePart,
-          })
-        );
-
-        // Append salvage images
-        if (row.image instanceof File) {
-          formData.append("salvageImages", row.image); // Append new file
-        }
-      });
-
-      // Include the quotation ID
-      formData.append("quotationId", this.quotation.id);
-
-      // Include the lossAccessorId
-      if (this.quotation.lossAccessorId) {
-        formData.append("lossAccessorId", this.quotation.lossAccessorId);
-      } else {
-        console.warn("lossAccessorId is missing in the quotation object.");
-      }
-
-      // Include the accessor_quatation.id if it exists
-      if (this.quotation.accessor_quatation?.id) {
-        formData.append(
-          "accessorQuotationId",
-          this.quotation.accessor_quatation.id
-        );
-      }
-
-      // Log FormData entries for debugging
-      for (let [key, value] of formData.entries()) {
-        console.log(key, value);
-      }
-
-      // Sending the formData with the files and other data to the backend
       try {
+        const formData = new FormData();
+
+        // Append text fields
+        const textFields = {
+          accidentDescription: this.form.accidentDescription,
+          courseOfAccident: this.form.courseOfAccident,
+          policyInvestigation: this.form.policyInvestigation,
+          thirdPartyAspect: this.form.thirdPartyAspect,
+          policyLiability: this.form.policyLiability,
+          survey: this.form.survey,
+          adequacySumInsured: this.form.adequacySumInsured,
+          conclusion: this.form.conclusion,
+          recommendation: this.form.recommendation,
+          incidentDetails: this.form.incidentDetails,
+          driverWitnessInfo: this.form.driverWitnessInfo,
+          regulatoryCompliance: this.form.regulatoryCompliance,
+          total_deviation: this.form.total_deviation,
+          deviation_descriptions: this.form.deviation_descriptions,
+          carmodel: this.form.carmodel,
+          chasisnumber: this.form.chasisnumber,
+          garage: this.form.garage,
+          carmake: this.form.carmake,
+          bodyinjury: this.form.bodyinjury,
+          caryear: this.form.caryear,
+          thirdparty: this.form.thirdparty,
+          dateofloss: this.form.dateofloss,
+          driver: this.form.driver,
+        };
+
+        Object.keys(textFields).forEach((key) => {
+          formData.append(key, textFields[key]);
+        });
+
+        // Supporting Documents
+        const existingSupportingDocuments = this.form.supportingDocuments
+          .filter((doc) => !doc.file && doc.preview)
+          .map((doc) => ({
+            filename: doc.preview.split("/").pop(),
+          }));
+
+        formData.append(
+          "existingSupportingDocuments",
+          JSON.stringify(existingSupportingDocuments)
+        );
+
+        this.form.supportingDocuments.forEach((doc, index) => {
+          if (doc.file instanceof File) {
+            formData.append("supportingDocuments", doc.file);
+          }
+          formData.append(
+            `supportingDocumentDescriptions[${index}]`,
+            doc.description || ""
+          );
+        });
+
+        // Supporting Images
+        const existingSupportingImages = this.form.supportingImages
+          .filter((img) => !img.file && img.preview)
+          .map((img) => ({
+            filename: img.preview.split("/").pop(),
+            description: img.description || "",
+          }));
+
+        formData.append(
+          "existingSupportingImages",
+          JSON.stringify(existingSupportingImages)
+        );
+
+        this.form.supportingImages.forEach((img, index) => {
+          if (img.file instanceof File) {
+            formData.append("supportingImages", img.file);
+          }
+          formData.append(
+            `supportingImageDescriptions[${index}]`,
+            img.description || ""
+          );
+        });
+
+        // Salvage Rows
+        const existingSalvageImages = this.form.salvageRows
+          .filter((row) => !row.image && row.preview)
+          .map((row) => ({
+            filename: row.preview.split("/").pop(),
+          }));
+
+        formData.append(
+          "existingSalvageImages",
+          JSON.stringify(existingSalvageImages)
+        );
+
+        this.form.salvageRows.forEach((row, index) => {
+          formData.append(
+            `salvageRows[${index}]`,
+            JSON.stringify({
+              itemName: row.itemName,
+              unitPrice: row.unitPrice,
+              quantity: row.quantity,
+              action: row.action,
+              salvageAmount: row.salvageAmount,
+              condition: row.condition,
+              Authenticity: row.Authenticity,
+              spareNumber: row.spareNumber,
+              sparePart: row.sparePart,
+            })
+          );
+
+          if (row.image instanceof File) {
+            formData.append("salvageImages", row.image);
+          }
+        });
+
+        formData.append("quotationId", this.quotation.id);
+
+        if (this.quotation.lossAccessorId) {
+          formData.append("lossAccessorId", this.quotation.lossAccessorId);
+        }
+
+        if (this.quotation.accessor_quatation?.id) {
+          formData.append(
+            "accessorQuotationId",
+            this.quotation.accessor_quatation.id
+          );
+        }
+        this.clearLocalStorage();
         await QuotationService.createQuotation(formData);
         Swal.fire(
           "Success",
@@ -1711,15 +1818,18 @@ export default {
           "success"
         );
         this.resetForm();
+        this.clearLocalStorage();
 
-        // Close the modal
         const modal = bootstrap.Modal.getInstance(
           document.getElementById("editQuotationModal")
         );
         modal.hide();
       } catch (error) {
         console.error("Error adding/updating quotation:", error);
-        Swal.fire("Error", "Failed to add/update quotation.", "error");
+        this.submitError = "Failed to add/update quotation. Please try again.";
+        Swal.fire("Error", this.submitError, "error");
+      } finally {
+        this.isSubmitting = false;
       }
     },
 
@@ -1731,7 +1841,6 @@ export default {
     },
 
     formatDateInput(dateString) {
-      // Format date for input field (YYYY-MM-DD)
       const date = new Date(dateString);
       return date.toISOString().split("T")[0];
     },
@@ -1752,27 +1861,24 @@ export default {
     },
 
     fileUrl(filename) {
-      if (!filename) return ""; // Handle undefined filenames
+      if (!filename) return "";
       const baseURL = import.meta.env.VITE_IMAGE_URL || `${API_URL}/uploads`;
 
-      // Remove the base URL if it's already included in the filename
       if (filename.startsWith(baseURL)) {
-        return filename; // Return the filename as-is if it already contains the base URL
+        return filename;
       }
 
-      // Otherwise, append the base URL
-      return `${baseURL}/${filename.replace(/^\/+/, "")}`; // Remove leading slashes
+      return `${baseURL}/${filename.replace(/^\/+/, "")}`;
     },
 
     openModal(file) {
-      if (!file) return; // Handle undefined files
+      if (!file) return;
       this.selectedFile = this.fileUrl(file);
       const modal = new bootstrap.Modal(document.getElementById("pdfModal"));
       modal.show();
     },
 
     downloadDocument(doc) {
-      // Implementation to trigger file download
       const link = document.createElement("a");
       link.href = `${API_URL}/api/company/quotation/download/${doc}`;
       link.download = doc;
@@ -1786,10 +1892,10 @@ export default {
         const distance = deadline - now;
 
         if (distance < 0) {
-          this.countdownPassed = true; // Set flag when deadline has passed
+          this.countdownPassed = true;
           clearInterval(this.intervalId);
         } else {
-          this.countdownPassed = false; // Reset flag when deadline has not passed
+          this.countdownPassed = false;
           this.countdown.days = Math.floor(distance / (1000 * 60 * 60 * 24));
           this.countdown.hours = Math.floor(
             (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
@@ -1801,6 +1907,7 @@ export default {
         }
       }, 1000);
     },
+
     resetForm() {
       this.form = {
         accidentDescription: "",
@@ -1827,12 +1934,8 @@ export default {
         total_deviation: "",
         deviation_descriptions: "",
 
-        supportingDocuments: [
-          { file: null, preview: null }, // Starting row for supporting documents
-        ],
-        supportingImages: [
-          { file: null, description: "", preview: null }, // Starting row for supporting images
-        ],
+        supportingDocuments: [{ file: null, preview: null }],
+        supportingImages: [{ file: null, description: "", preview: null }],
         salvageRows: [
           {
             itemName: "",
@@ -1850,18 +1953,34 @@ export default {
         ],
       };
     },
+    clearLocalStorage() {
+      if (this.storageKey) {
+        localStorage.removeItem(this.storageKey);
+      }
+    },
   },
   async created() {
+    this.storageKey = this.getStorageKey();
     const hashedId = this.$route.params.id;
     const id = atob(hashedId);
     await this.fetchQuotationById(id);
     await this.fetchQuotationReport(id);
     this.ensureEmptyDocumentRow();
-    // Check if accessor_quatation exists and populate the form
+
+    // Load saved form data if available
+    this.loadFormFromLocalStorage();
+
+    // Clear saved data when modal is closed
+    const modal = document.getElementById("editQuotationModal");
+    if (modal) {
+      modal.addEventListener("hidden.bs.modal", () => {
+        this.clearLocalStorage();
+      });
+    }
+
     if (this.quotation.accessor_quatation) {
       const accessorQuotation = this.quotation.accessor_quatation;
 
-      // Parse JSON strings into arrays
       const salvageItemNames = JSON.parse(
         accessorQuotation.salvageItemNames || "[]"
       );
@@ -1889,7 +2008,6 @@ export default {
       const sparePart = JSON.parse(accessorQuotation.sparePart || "[]");
       const spareNumber = JSON.parse(accessorQuotation.spareNumber || "[]");
 
-      // Populate the form with accessor_quatation data
       this.form = {
         ...this.form,
         accidentDescription: accessorQuotation.accidentDescription,
@@ -1919,14 +2037,14 @@ export default {
           accessorQuotation.supportingDocuments || "[]"
         ).map((doc) => ({
           file: null,
-          preview: this.fileUrl(doc.filename), // Adjust if `doc` is an object
+          preview: this.fileUrl(doc.filename),
         })),
         supportingImages: JSON.parse(
           accessorQuotation.supportingImages || "[]"
         ).map((img) => ({
-          file: null, // New uploads
+          file: null,
           description: img.description || "",
-          preview: this.fileUrl(img.filename), // Preview existing images
+          preview: this.fileUrl(img.filename),
         })),
         salvageRows: salvageItemNames.map((name, index) => ({
           itemName: name,
@@ -1943,6 +2061,7 @@ export default {
         })),
       };
     }
+    this.loadFormFromLocalStorage();
   },
   beforeUnmount() {
     clearInterval(this.intervalId);
