@@ -1229,8 +1229,8 @@
                 type="button"
                 class="btn btn-outline-secondary me-2"
                 @click="loadFormFromLocalStorage"
-                v-if="!isSubmitting"
-              >
+                v-if="!isSubmitting && !isEditing"
+                >
                 <i class="ri-download-line"></i> Load Draft
               </button>
 
@@ -1278,6 +1278,7 @@ export default {
   name: "QuotationDetail",
   data() {
     return {
+      isEditing: false,
       quotation: {},
       selectedFile: null,
       countdown: {
@@ -1393,6 +1394,7 @@ export default {
     },
     // New auto-save methods
     saveFormToLocalStorage() {
+      if (this.isEditing) return;
       try {
         const formToSave = {
           ...this.form,
@@ -1417,6 +1419,8 @@ export default {
     },
 
     loadFormFromLocalStorage() {
+      if (this.isEditing) return;
+
       if (!this.storageKey) return;
 
       const savedForm = localStorage.getItem(this.storageKey);
@@ -1808,7 +1812,6 @@ export default {
             this.quotation.accessor_quatation.id
           );
         }
-        this.clearLocalStorage();
         await QuotationService.createQuotation(formData);
         Swal.fire(
           "Success",
@@ -1834,6 +1837,7 @@ export default {
     },
 
     openEditModal() {
+      this.isEditing = !!this.quotation.accessor_quatation; // Set to true if editing
       const modal = new bootstrap.Modal(
         document.getElementById("editQuotationModal")
       );
@@ -1974,7 +1978,7 @@ export default {
     const modal = document.getElementById("editQuotationModal");
     if (modal) {
       modal.addEventListener("hidden.bs.modal", () => {
-        this.clearLocalStorage();
+        this.isEditing = false;
       });
     }
 
