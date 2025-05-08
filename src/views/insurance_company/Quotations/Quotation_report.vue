@@ -236,22 +236,22 @@
         </div>
 
         <!-- <div v-if="parsedSupportingImages.length" class="supporting-images"> -->
-          <h3>Supporting Images</h3>
-          <!-- <div class="grid-containerimage"> -->
-            <div
-              v-for="img in parsedSupportingImages"
-              :key="img.filename"
-              class="image-card"
-              @click="zoomImage(img)"
-            >
-              <!-- <div class="image-wrapper"> -->
-                <img
-                  :src="`${BASE_URL}${img.filename || 'placeholder.png'}`"
-                  alt="Supporting Image"
-                />
-                <p>{{ img.description || "No description available" }}</p>
-              <!-- </div> -->
-            <!-- </div> -->
+        <h3>Supporting Images</h3>
+        <!-- <div class="grid-containerimage"> -->
+        <div
+          v-for="img in parsedSupportingImages"
+          :key="img.filename"
+          class="image-card"
+          @click="zoomImage(img)"
+        >
+          <!-- <div class="image-wrapper"> -->
+          <img
+            :src="`${BASE_URL}${img.filename || 'placeholder.png'}`"
+            alt="Supporting Image"
+          />
+          <p>{{ img.description || "No description available" }}</p>
+          <!-- </div> -->
+          <!-- </div> -->
           <!-- </div> -->
         </div>
 
@@ -261,19 +261,19 @@
           Salvage Items Images
         </h5>
         <!-- <div class="grid-containerimage"> -->
-          <div
-            v-for="(item, index) in salvageItemsWithImages"
-            :key="index"
-            class="image-card"
-            @click="zoomImage(item.image)"
-          >
-            <!-- <div class="image-wrapper"> -->
-              <img
-                :src="`${BASE_URL}${item.image.filename}`"
-                alt="Salvage Item Image"
-              />
-              <p>{{ item.name || "No description available" }}</p>
-            <!-- </div> -->
+        <div
+          v-for="(item, index) in salvageItemsWithImages"
+          :key="index"
+          class="image-card"
+          @click="zoomImage(item.image)"
+        >
+          <!-- <div class="image-wrapper"> -->
+          <img
+            :src="`${BASE_URL}${item.image.filename}`"
+            alt="Salvage Item Image"
+          />
+          <p>{{ item.name || "No description available" }}</p>
+          <!-- </div> -->
           <!-- </div> -->
         </div>
       </div>
@@ -364,9 +364,18 @@
     <button class="btn btn-secondary mb-3" @click="goBack">
       <i class="ri-arrow-left-line align-middle me-1"></i> Go Back
     </button>
+    <button
+      v-if="showCompleteButton"
+      class="btn btn-success mb-3 ms-2"
+      @click="confirmStatusChange"
+      :disabled="isStatusUpdating"
+    >
+      <i class="ri-check-line align-middle me-1"></i>
+      <span v-if="isStatusUpdating">Updating...</span>
+      <span v-else>Change to Completed</span>
+    </button>
   </div>
 
-  <!-- PDF Modal -->
   <div
     class="modal fade"
     id="pdfModal"
@@ -451,6 +460,7 @@ import html2pdf from "html2pdf.js";
 import * as XLSX from "xlsx";
 import { Filler } from "chart.js";
 const API_URL = import.meta.env.VITE_API_URL;
+import Swal from "sweetalert2";
 
 export default {
   data() {
@@ -459,6 +469,7 @@ export default {
       currentDocument: null, // Store the currently selected document
       selectedFile: null, // Store the selected file for preview
       selectedImage: null, // Store the selected image for preview
+      isStatusUpdating: false,
       BASE_URL: (
         import.meta.env.VITE_IMAGE_URL || "https://api.insureflow.rw/uploads/"
       ).replace(/\/?$/, "/"),
@@ -468,6 +479,10 @@ export default {
     // Calculate total for each item and sum up for all salvage items
     totalWithoutVAT() {
       return this.salvageItems.reduce((sum, item) => sum + item.totalPrice, 0);
+    },
+
+    showCompleteButton() {
+      return this.data?.complete_status === "complited";
     },
 
     sumUnitPrices() {
@@ -697,7 +712,7 @@ export default {
   },
   methods: {
     goBack() {
-      this.$router.go(-1); // Navigate to the previous page
+      this.$router.go(-1);
     },
 
     formatNumberWithCommas(num) {
@@ -713,6 +728,7 @@ export default {
       const docPreview = document.querySelector(".doc-preview");
       docPreview.innerHTML = `<p>${result.value}</p>`;
     },
+
     async previewXlsx(filename) {
       const url = `${this.BASE_URL}${filename}`;
       const response = await fetch(url);
@@ -725,6 +741,7 @@ export default {
       const xlsxPreview = document.querySelector(".xlsx-preview");
       xlsxPreview.innerHTML = htmlTable;
     },
+
     inferMimeType(filename) {
       const extension = filename.split(".").pop().toLowerCase();
       switch (extension) {
@@ -739,84 +756,81 @@ export default {
           return "unknown";
       }
     },
+
     openDocumentPreview(doc) {
       this.currentDocument = doc;
-      // Show the modal
       let modal = new bootstrap.Modal(document.getElementById("documentModal"));
       modal.show();
     },
-    async exportFullReport() {
-  // Create a clone of the report element to avoid modifying the original
-  const element = document.getElementById("quotation-report");
-  const clone = element.cloneNode(true);
-  
-  // Add styles to ensure proper printing
-  const style = document.createElement("style");
-  style.innerHTML = `
-    body { font-size: 12px !important; }
-    table { font-size: 10px !important; border-collapse: collapse; }
-    h1, h2, h3 { font-size: 14px !important; }
-    .grid-containerimage { 
-      display: grid; 
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .image-card { 
-      page-break-inside: avoid; 
-      break-inside: avoid;
-      margin-bottom: 10px;
-    }
-    .image-wrapper img { 
-      max-width: 100%; 
-      height: auto; 
-    }
-    @page { size: A4; margin: 10mm; }
-  `;
-  
-  // Create a new div to hold everything
-  const printDiv = document.createElement("div");
-  printDiv.appendChild(style);
-  printDiv.appendChild(clone);
-  
-  // Temporarily add to document
-  document.body.appendChild(printDiv);
-  
-  const opt = {
-    margin: 0.4,
-    filename: "quotation-report.pdf",
-    image: { type: "jpeg", quality: 0.98 },
-    html2canvas: {
-      scale: 2,
-      useCORS: true,
-      logging: true,
-      allowTaint: true,
-      scrollX: 0,
-      scrollY: 0,
-    },
-    jsPDF: {
-      unit: "in",
-      format: "a4",
-      orientation: "portrait",
-    },
-    pagebreak: { mode: ['avoid-all', 'css'] }
-  };
 
-  try {
-    await html2pdf().set(opt).from(printDiv).save();
-  } catch (error) {
-    console.error("Error generating PDF:", error);
-  } finally {
-    // Clean up
-    document.body.removeChild(printDiv);
-  }
-},
+    async exportFullReport() {
+      const element = document.getElementById("quotation-report");
+      const clone = element.cloneNode(true);
+
+      const style = document.createElement("style");
+      style.innerHTML = `
+      body { font-size: 12px !important; }
+      table { font-size: 10px !important; border-collapse: collapse; }
+      h1, h2, h3 { font-size: 14px !important; }
+      .grid-containerimage { 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .image-card { 
+        page-break-inside: avoid; 
+        break-inside: avoid;
+        margin-bottom: 10px;
+      }
+      .image-wrapper img { 
+        max-width: 100%; 
+        height: auto; 
+      }
+      @page { size: A4; margin: 10mm; }
+    `;
+
+      const printDiv = document.createElement("div");
+      printDiv.appendChild(style);
+      printDiv.appendChild(clone);
+      document.body.appendChild(printDiv);
+
+      const opt = {
+        margin: 0.4,
+        filename: "quotation-report.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: true,
+          allowTaint: true,
+          scrollX: 0,
+          scrollY: 0,
+        },
+        jsPDF: {
+          unit: "in",
+          format: "a4",
+          orientation: "portrait",
+        },
+        pagebreak: { mode: ["avoid-all", "css"] },
+      };
+
+      try {
+        await html2pdf().set(opt).from(printDiv).save();
+      } catch (error) {
+        console.error("Error generating PDF:", error);
+      } finally {
+        document.body.removeChild(printDiv);
+      }
+    },
+
     exportSalvageDetails() {
       const worksheet = XLSX.utils.json_to_sheet(this.salvageItems);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Salvage Details");
       XLSX.writeFile(workbook, "salvage_details.xlsx");
     },
+
     formatDate(date) {
       return new Date(date).toLocaleDateString("en-GB", {
         day: "2-digit",
@@ -824,6 +838,7 @@ export default {
         year: "numeric",
       });
     },
+
     async fetchData() {
       try {
         const hashedId = this.$route.params.id;
@@ -833,6 +848,7 @@ export default {
         console.error("Error fetching data:", error);
       }
     },
+
     zoomImage(img) {
       this.selectedImage = `${this.BASE_URL}${
         img.filename || "placeholder.png"
@@ -842,7 +858,6 @@ export default {
     },
 
     fileUrl(file) {
-      // Ensure the file path does not already contain the base URL
       if (file.startsWith("http://") || file.startsWith("https://")) {
         return file;
       }
@@ -854,7 +869,6 @@ export default {
         console.error("Invalid document object:", doc);
         return;
       }
-
       const fileUrl = this.fileUrl(doc.filename);
       window.open(fileUrl, "_blank");
     },
@@ -868,28 +882,67 @@ export default {
       const modal = new bootstrap.Modal(document.getElementById("pdfModal"));
       modal.show();
     },
+
     downloadImage() {
       if (!this.selectedImage) {
         console.error("No image selected for download.");
         return;
       }
 
-      // Fetch the image as a blob
       fetch(this.selectedImage)
         .then((response) => response.blob())
         .then((blob) => {
-          // Create a temporary anchor element
           const link = document.createElement("a");
-          link.href = URL.createObjectURL(blob); // Create a blob URL
-          link.download = "downloaded-image.jpg"; // Set the filename for the download
-          document.body.appendChild(link); // Append the anchor to the DOM
-          link.click(); // Trigger the download
-          document.body.removeChild(link); // Clean up
-          URL.revokeObjectURL(link.href); // Release the blob URL
+          link.href = URL.createObjectURL(blob);
+          link.download = "downloaded-image.jpg";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(link.href);
         })
         .catch((error) => {
           console.error("Error downloading image:", error);
         });
+    },
+
+    async confirmStatusChange() {
+      try {
+        const result = await Swal.fire({
+          title: "Are you sure?",
+          text: "You're about to mark this quotation as completed.",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Yes, mark as completed!",
+        });
+
+        if (result.isConfirmed) {
+          this.isStatusUpdating = true;
+          const hashedId = this.$route.params.id;
+          const id = atob(hashedId);
+
+          // Using QuotationService method
+          await QuotationService.changeQuotationStatus(id);
+
+          Swal.fire(
+            "Success!",
+            "Quotation status has been updated to completed.",
+            "success"
+          );
+
+          // Refresh data to reflect the changes
+          await this.fetchData();
+        }
+      } catch (error) {
+        Swal.fire(
+          "Error!",
+          error.message || "Failed to update quotation status",
+          "error"
+        );
+      } finally {
+        this.isStatusUpdating = false;
+      }
     },
   },
   mounted() {

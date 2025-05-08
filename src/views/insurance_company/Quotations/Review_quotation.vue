@@ -757,7 +757,7 @@ export default {
         // Filter by status only if the status parameter is provided
         if (status === "completed") {
           quotations = quotations.filter(
-            (quotation) => quotation.complite_status === "COMPLETED"
+            (quotation) => quotation.complite_status === "COMPLITED"
           );
         } else if (status === "submitted") {
           // Corrected spelling
