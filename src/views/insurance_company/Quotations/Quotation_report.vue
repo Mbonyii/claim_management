@@ -482,7 +482,7 @@ export default {
     },
 
     showCompleteButton() {
-      return this.data?.complete_status === "complited";
+      return this.data?.complete_status !== "COMPLETED";
     },
 
     sumUnitPrices() {
