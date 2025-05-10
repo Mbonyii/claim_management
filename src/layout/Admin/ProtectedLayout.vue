@@ -14,7 +14,7 @@
 import Sidebar from '../../components/admin/Sidebar.vue';
 import TopBar from '../../components/admin/TopBar.vue';
 import Swal from 'sweetalert2';
-import { authService } from '../../services/Admin/Auth'; // Import the authService
+import { authService } from '../../services/Admin/Auth';
 
 export default {
   name: 'ProtectedLayout',

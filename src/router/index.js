@@ -78,6 +78,13 @@ const router = createRouter({
                         import ("@/views/Admin/permission/View_company_detail.vue"),
                     props: true,
                 },
+
+                {
+                    path: "all-accessor",
+                    name: "all-accessor",
+                    component: () =>
+                        import ("@/views/Admin/permission/Review_Accessor.vue"),
+                },
             ],
         },
 
