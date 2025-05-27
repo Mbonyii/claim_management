@@ -399,11 +399,7 @@
                       v-model="formData.vehiclePlate"
                       placeholder="Enter vehicle plate"
                       :disabled="isFormDisabled"
-                      @input="validateVehiclePlate"
                     />
-                    <span v-if="errors.vehiclePlate" class="text-danger">{{
-                      errors.vehiclePlate
-                    }}</span>
                   </div>
 
                   <!-- Quotation Description -->
@@ -641,19 +637,18 @@ export default {
         notes: "",
       },
       errors: {
-        claimNumber: "",
-        customerName: "",
-        phoneNumber: "",
-        vehiclePlate: "",
-        insuredvalue: "",
-        startingdate: "",
-        inspectionAddress: "",
-        quotationFile: "",
-        quotationValue: "",
-        supportingDocuments: "",
-        deadlineDate: "",
-        expiredate: "",
-      },
+  claimNumber: "",
+  customerName: "",
+  phoneNumber: "",
+  insuredvalue: "",
+  startingdate: "",
+  inspectionAddress: "",
+  quotationFile: "",
+  quotationValue: "",
+  supportingDocuments: "",
+  deadlineDate: "",
+  expiredate: "",
+},
       lossAccessors: [],
       isFormDisabled: false,
       searchName: "",
@@ -862,14 +857,7 @@ export default {
         this.errors.phoneNumber = "";
       }
     },
-    validateVehiclePlate() {
-      const plateRegex = /^RA[A-Z]\d{3}[A-Z]$/;
-      if (!plateRegex.test(this.formData.vehiclePlate)) {
-        this.errors.vehiclePlate = "Invalid Plate number, eg: RAA000A";
-      } else {
-        this.errors.vehiclePlate = "";
-      }
-    },
+
     validateStartingDate() {
       const selectedDate = new Date(this.formData.startingdate);
       const today = new Date();
@@ -972,7 +960,6 @@ export default {
         claimNumber: "",
         customerName: "",
         phoneNumber: "",
-        vehiclePlate: "",
         insuredvalue: "",
         startingdate: "",
         inspectionAddress: "",
@@ -1001,9 +988,7 @@ export default {
       if (newVal) this.validatePhoneNumber();
     },
 
-    "formData.vehiclePlate": function (newVal) {
-      if (newVal) this.validateVehiclePlate();
-    },
+
 
     "formData.startingdate": function (newVal) {
       if (newVal) this.validateStartingDate();
