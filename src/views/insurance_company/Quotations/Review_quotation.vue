@@ -637,18 +637,18 @@ export default {
         notes: "",
       },
       errors: {
-  claimNumber: "",
-  customerName: "",
-  phoneNumber: "",
-  insuredvalue: "",
-  startingdate: "",
-  inspectionAddress: "",
-  quotationFile: "",
-  quotationValue: "",
-  supportingDocuments: "",
-  deadlineDate: "",
-  expiredate: "",
-},
+        claimNumber: "",
+        customerName: "",
+        phoneNumber: "",
+        insuredvalue: "",
+        startingdate: "",
+        inspectionAddress: "",
+        quotationFile: "",
+        quotationValue: "",
+        supportingDocuments: "",
+        deadlineDate: "",
+        expiredate: "",
+      },
       lossAccessors: [],
       isFormDisabled: false,
       searchName: "",
@@ -987,8 +987,6 @@ export default {
     "formData.phoneNumber": function (newVal) {
       if (newVal) this.validatePhoneNumber();
     },
-
-
 
     "formData.startingdate": function (newVal) {
       if (newVal) this.validateStartingDate();

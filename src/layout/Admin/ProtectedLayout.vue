@@ -25,37 +25,45 @@ export default {
   data() {
     return {
       user: null,
-      logoutInProgress: false, // Flag to track if logout is in progress
+      logoutInProgress: false,
+      profileCheckInterval: null, // Store interval ID
     };
   },
   mounted() {
-    this.checkUserProfile(); // Fetch user profile data on mount
-    setInterval(this.checkUserProfile, 1000); // Check profile every second
+    this.checkUserProfile();
+    this.profileCheckInterval = setInterval(this.checkUserProfile, 60000);
+  },
+  beforeUnmount() {
+    // Clear the interval when component is destroyed
+    if (this.profileCheckInterval) {
+      clearInterval(this.profileCheckInterval);
+    }
   },
   methods: {
     async checkUserProfile() {
-      if (this.logoutInProgress) return; // Avoid further checks if logout is already in progress
+      if (this.logoutInProgress) return;
       
       try {
-        const userData = await authService.getProfile(); // Fetch profile from backend
-
-        // If no user data found, log out
+        const userData = await authService.getProfile();
         if (!userData) {
           this.logout();
         } else {
-          this.user = userData; // Set the user data in the component
+          this.user = userData;
         }
       } catch (error) {
         console.error('Error fetching profile:', error);
-        this.logout(); // If error occurs, log out
+        this.logout();
       }
     },
 
-    // Logout method to clear session and redirect
     logout() {
-      if (this.logoutInProgress) return; // Prevent repeated logout requests
+      if (this.logoutInProgress) return;
+      this.logoutInProgress = true;
 
-      this.logoutInProgress = true; // Set the flag to true, indicating logout is in progress
+      // Clear the interval first
+      if (this.profileCheckInterval) {
+        clearInterval(this.profileCheckInterval);
+      }
 
       Swal.fire({
         title: 'Session Expired',
@@ -63,11 +71,9 @@ export default {
         icon: 'warning',
         confirmButtonText: 'OK',
       }).then(() => {
- 
-        // Add a delay before redirecting
         setTimeout(() => {
-          this.$router.push('/'); // Redirect to the login page
-        }, 1000); // Redirect after 2 seconds
+          this.$router.push('/');
+        }, 1000);
       });
     },
   },

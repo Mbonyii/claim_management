@@ -35,7 +35,7 @@ export default {
   },
   mounted() {
     this.checkUserProfile(); // Fetch user profile data on mount
-    setInterval(this.checkUserProfile, 1000); // Check profile every second
+    setInterval(this.checkUserProfile, 60000); // Check profile every second
   },
   methods: {
     async checkUserProfile() {
