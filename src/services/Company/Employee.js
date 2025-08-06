@@ -34,6 +34,20 @@ export const EmployeeService = {
     }
   },
 
+  async getProfile() {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/company/employee/profile`,
+        {
+          withCredentials: true,
+        }
+      );
+      return response.data;
+    } catch (error) {
+      this.handleError(error, "Failed to fetch profile");
+    }
+  },
+
   // Employee CRUD Operations
   async fetchEmployees(page = 1, limit = 10, search = "") {
     try {
@@ -214,13 +228,10 @@ export const EmployeeService = {
   // Error handling utility
   handleError(error, defaultMessage) {
     if (error.response) {
-      // The request was made and the server responded with a status code
       throw new Error(error.response.data.message || defaultMessage);
     } else if (error.request) {
-      // The request was made but no response was received
       throw new Error("No response from server. Please check your connection.");
     } else {
-      // Something happened in setting up the request
       throw new Error(error.message || defaultMessage);
     }
   },

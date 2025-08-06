@@ -5,227 +5,249 @@ import AdminLayout from "../layout/Admin/AdminLayout.vue";
 import Insurance_Layout from "../layout/Insurance_company/Insurance_Layout.vue";
 import LossAccessorLayout from "../layout/LossAccessor/LossAccessorLayout.vue";
 import LandingLayout from "../layout/Landing/LandingLayout.vue";
-
+import EmployeeLayout from "../layout/Employee/EmployeeLayout.vue";
+import ProtectedEmployee from "../layout/Employee/ProtectedEmployee.vue";
 
 // Lazy-load layouts and pages
 
-const ProtectedLayout = () =>
-    import ("../layout/Admin/ProtectedLayout.vue");
+const ProtectedLayout = () => import("../layout/Admin/ProtectedLayout.vue");
 
 // Lazy-load layouts and pages
 const Insurance_Auth = () =>
-    import ("../layout/Insurance_company/Insurance_Auth.vue");
+  import("../layout/Insurance_company/Insurance_Auth.vue");
 const Protected_insurance = () =>
-    import ("../layout/Insurance_company/Protected_Insurance.vue");
-
+  import("../layout/Insurance_company/Protected_Insurance.vue");
 
 const LossAccessor_Auth = () =>
-    import ("../layout/LossAccessor/LossAccessorAuthLayout.vue");
+  import("../layout/LossAccessor/LossAccessorAuthLayout.vue");
 const Protected_LossAccessor = () =>
-    import ("../layout/LossAccessor/ProtectedAccessor.vue");
-const PageNotFound = () =>
-    import ("@/views/errorpage/404.vue");
+  import("../layout/LossAccessor/ProtectedAccessor.vue");
+const PageNotFound = () => import("@/views/errorpage/404.vue");
+
+const EmployeeAuth = () => import("../layout/Employee/EmployeeAuthLayout.vue");
 
 const router = createRouter({
-    history: createWebHistory(
-        import.meta.env.BASE_URL || "/"),
-    routes: [
-
+  history: createWebHistory(import.meta.env.BASE_URL || "/"),
+  routes: [
+    {
+      path: "/",
+      component: AdminLayout,
+      children: [
         {
-            path: "/",
-            component: AdminLayout,
-            children: [{
-                    path: "",
-                    name: "login",
-                    component: () =>
-                        import ("@/views/Admin/auth/Login.vue"),
-                },
-                // {
-                //     path: "register",
-                //     name: "register",
-                //     component: () =>
-                //         import ("@/views/Admin/auth/Register.vue"),
-                // },
-            ],
+          path: "",
+          name: "login",
+          component: () => import("@/views/Admin/auth/Login.vue"),
+        },
+        // {
+        //     path: "register",
+        //     name: "register",
+        //     component: () =>
+        //         import ("@/views/Admin/auth/Register.vue"),
+        // },
+      ],
+    },
+    {
+      path: "/dashboard",
+      component: ProtectedLayout,
+      children: [
+        {
+          path: "",
+          name: "dashboardsummary",
+          component: () => import("@/views/Admin/summary/SummaryPage.vue"),
         },
         {
-            path: "/dashboard",
-            component: ProtectedLayout,
-            children: [
-
-                {
-                    path: "",
-                    name: "dashboardsummary",
-                    component: () =>
-                        import ("@/views/Admin/summary/SummaryPage.vue"),
-                },
-                {
-                    path: "review-module",
-                    name: "review-module",
-                    component: () =>
-                        import ("@/views/Admin/permission/View_module.vue"),
-                },
-                {
-                    path: "review-company",
-                    name: "review-company",
-                    component: () =>
-                        import ("@/views/Admin/permission/View_company.vue"),
-                },
-                {
-                    path: "review-company/:id",
-                    name: "review-company_detail",
-                    component: () =>
-                        import ("@/views/Admin/permission/View_company_detail.vue"),
-                    props: true,
-                },
-
-                {
-                    path: "all-accessor",
-                    name: "all-accessor",
-                    component: () =>
-                        import ("@/views/Admin/permission/Review_Accessor.vue"),
-                },
-
-                {
-                    path: "all-employee",
-                    name: "all-employee",
-                    component: () =>
-                        import ("@/views/Admin/permission/Review_Employee.vue"),
-                },
-            ],
+          path: "review-module",
+          name: "review-module",
+          component: () => import("@/views/Admin/permission/View_module.vue"),
         },
-
-        // insurance_company routes
         {
-            path: "/insurance_company",
-            component: Insurance_Layout,
-            children: [{
-                    path: "",
-                    component: Insurance_Auth,
-
-                    children: [
-
-                        {
-                            name: "insurancelogin",
-                            path: "",
-                            component: () =>
-                                import ("@/views/insurance_company/auth/Login.vue"),
-                        },
-                    ],
-                },
-                {
-                    path: "dashboard/",
-                    component: Protected_insurance,
-                    children: [
-
-                        {
-                            path: "",
-                            name: "summary",
-                            component: () =>
-                                import ("@/views/insurance_company/summary/SummaryPage.vue"),
-
-                        }, {
-                            path: "review-accessor",
-                            name: "review-accessor",
-                            component: () =>
-                                import (
-                                    "@/views/insurance_company/loss_accessor/Review_Accessor.vue"
-                                ),
-                        },
-                         {
-                            path: "review-employee",
-                            name: "review-employee",
-                            component: () =>
-                                import (
-                                    "@/views/insurance_company/Employee/Review_employee.vue"
-                                ),
-                        },
-                        {
-                            path: "claim-management",
-                            name: "review-quotations",
-                            component: () =>
-                                import (
-                                    "@/views/insurance_company/Quotations/Review_quotation.vue"
-                                ),
-                        },
-                        {
-                            path: "quotations/:id",
-                            name: "review-quotation_detail",
-                            component: () =>
-                                import (
-                                    "@/views/insurance_company/Quotations/View_Quotation_detail.vue"
-                                ),
-                        },
-                        {
-                            path: "quotations/report/:id",
-                            name: "review-Company-report",
-                            component: () =>
-                                import (
-                                    "@/views/insurance_company/Quotations/Quotation_report.vue"
-                                ),
-                        },
-                    ],
-                },
-            ],
+          path: "review-company",
+          name: "review-company",
+          component: () => import("@/views/Admin/permission/View_company.vue"),
         },
-
-        // LossAccessor routes
         {
-            path: "/LossAccessor",
-            component: LossAccessorLayout,
-            children: [{
-                    path: "",
-                    component: LossAccessor_Auth,
-                    children: [{
-                        name: "LossAccessorLogin",
-                        path: "",
-                        component: () =>
-                            import ("@/views/LossAccessor/auth/Login.vue"),
-                    }, ],
-                },
-                {
-                    path: "dashboard",
-                    component: Protected_LossAccessor,
-                    children: [
-
-                        {
-                            path: "",
-                            name: "lossAccessorsummary",
-                            component: () =>
-                                import ("@/views/LossAccessor/summary/SummaryPage.vue"),
-                        },
-                        {
-                            path: "quotations",
-                            name: "review-accessor-quotations",
-                            component: () =>
-                                import (
-                                    "@/views/LossAccessor/Quotations/Review_quotation.vue"
-                                ),
-                        },
-                        {
-                            path: "quotations/:id",
-                            name: "review-Accessor-quotation_detail",
-                            component: () =>
-                                import (
-                                    "@/views/LossAccessor/Quotations/View_Quotation_detail.vue"
-                                ),
-                        },
-                        {
-                            path: "quotations/report/:id",
-                            name: "review-Accessor-report",
-                            component: () =>
-                                import (
-                                    "@/views/LossAccessor/Quotations/Quotation_report.vue"
-                                ),
-                        },
-                    ],
-                },
-            ],
+          path: "review-company/:id",
+          name: "review-company_detail",
+          component: () =>
+            import("@/views/Admin/permission/View_company_detail.vue"),
+          props: true,
         },
 
-        // Catch-all route for 404
-        { path: "/:catchAll(.*)", component: PageNotFound },
-    ],
+        {
+          path: "all-accessor",
+          name: "all-accessor",
+          component: () =>
+            import("@/views/Admin/permission/Review_Accessor.vue"),
+        },
+
+        {
+          path: "all-employee",
+          name: "all-employee",
+          component: () =>
+            import("@/views/Admin/permission/Review_Employee.vue"),
+        },
+      ],
+    },
+
+    // insurance_company routes
+    {
+      path: "/insurance_company",
+      component: Insurance_Layout,
+      children: [
+        {
+          path: "",
+          component: Insurance_Auth,
+
+          children: [
+            {
+              name: "insurancelogin",
+              path: "",
+              component: () =>
+                import("@/views/insurance_company/auth/Login.vue"),
+            },
+          ],
+        },
+        {
+          path: "dashboard/",
+          component: Protected_insurance,
+          children: [
+            {
+              path: "",
+              name: "summary",
+              component: () =>
+                import("@/views/insurance_company/summary/SummaryPage.vue"),
+            },
+            {
+              path: "review-accessor",
+              name: "review-accessor",
+              component: () =>
+                import(
+                  "@/views/insurance_company/loss_accessor/Review_Accessor.vue"
+                ),
+            },
+            {
+              path: "review-employee",
+              name: "review-employee",
+              component: () =>
+                import(
+                  "@/views/insurance_company/Employee/Review_employee.vue"
+                ),
+            },
+            {
+              path: "claim-management",
+              name: "review-quotations",
+              component: () =>
+                import(
+                  "@/views/insurance_company/Quotations/Review_quotation.vue"
+                ),
+            },
+            {
+              path: "quotations/:id",
+              name: "review-quotation_detail",
+              component: () =>
+                import(
+                  "@/views/insurance_company/Quotations/View_Quotation_detail.vue"
+                ),
+            },
+            {
+              path: "quotations/report/:id",
+              name: "review-Company-report",
+              component: () =>
+                import(
+                  "@/views/insurance_company/Quotations/Quotation_report.vue"
+                ),
+            },
+          ],
+        },
+      ],
+    },
+
+    // LossAccessor routes
+    {
+      path: "/LossAccessor",
+      component: LossAccessorLayout,
+      children: [
+        {
+          path: "",
+          component: LossAccessor_Auth,
+          children: [
+            {
+              name: "LossAccessorLogin",
+              path: "",
+              component: () => import("@/views/LossAccessor/auth/Login.vue"),
+            },
+          ],
+        },
+        {
+          path: "dashboard",
+          component: Protected_LossAccessor,
+          children: [
+            {
+              path: "",
+              name: "lossAccessorsummary",
+              component: () =>
+                import("@/views/LossAccessor/summary/SummaryPage.vue"),
+            },
+            {
+              path: "quotations",
+              name: "review-accessor-quotations",
+              component: () =>
+                import("@/views/LossAccessor/Quotations/Review_quotation.vue"),
+            },
+            {
+              path: "quotations/:id",
+              name: "review-Accessor-quotation_detail",
+              component: () =>
+                import(
+                  "@/views/LossAccessor/Quotations/View_Quotation_detail.vue"
+                ),
+            },
+            {
+              path: "quotations/report/:id",
+              name: "review-Accessor-report",
+              component: () =>
+                import("@/views/LossAccessor/Quotations/Quotation_report.vue"),
+            },
+          ],
+        },
+      ],
+    },
+
+    // Employee
+
+    {
+      path: "/employee",
+      component: EmployeeLayout,
+      children: [
+        {
+          path: "",
+          component: EmployeeAuth,
+          children: [
+            {
+              name: "EmployeeLogin",
+              path: "",
+              component: () => import("@/views/Employee/Login.vue"),
+            },
+          ],
+        },
+        {
+          path: "dashboard",
+          component: ProtectedEmployee,
+          children: [
+            {
+              path: "",
+              name: "EmployeeSummary",
+              component: () =>
+                import("@/views/Employee/SummaryPage.vue"),
+            },
+          ],
+        },
+      ],
+    },
+
+    // Catch-all route for 404
+    { path: "/:catchAll(.*)", component: PageNotFound },
+  ],
 });
 
 export default router;
