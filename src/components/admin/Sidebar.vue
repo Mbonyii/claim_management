@@ -33,7 +33,6 @@
 
 
 <script>
-import { useRouter } from 'vue-router';
 
 export default {
   data() {
@@ -42,7 +41,10 @@ export default {
         { name: 'Dashboard', icon: 'ri-home-2-line', path: '/dashboard', end: true },
         { name: 'System Module', icon: 'ri-apps-2-line', path: '/dashboard/review-module' },
         { name: "Review Company", icon: "ri-star-line", path: "/dashboard/review-company"},
-        { name: "Loss Accessors", icon: "ri-user-line", path: "/dashboard/all-accessor"}
+        { name: "Loss Accessors", icon: "ri-user-line", path: "/dashboard/all-accessor"},
+        { name: "Employee", icon: "ri-user-fill", path: "/dashboard/all-employee"},
+        { name: "Buyers", icon: "ri-user-2-line", path: "/dashboard/all-buyers"},
+        { name: "Salvages", icon: "ri-coins-line", path: "/dashboard/all-salvages"},
       ]
     };
   },

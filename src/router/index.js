@@ -85,6 +85,13 @@ const router = createRouter({
                     component: () =>
                         import ("@/views/Admin/permission/Review_Accessor.vue"),
                 },
+
+                {
+                    path: "all-employee",
+                    name: "all-employee",
+                    component: () =>
+                        import ("@/views/Admin/permission/Review_Employee.vue"),
+                },
             ],
         },
 
