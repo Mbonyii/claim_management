@@ -7,7 +7,8 @@ import LossAccessorLayout from "../layout/LossAccessor/LossAccessorLayout.vue";
 import LandingLayout from "../layout/Landing/LandingLayout.vue";
 import EmployeeLayout from "../layout/Employee/EmployeeLayout.vue";
 import ProtectedEmployee from "../layout/Employee/ProtectedEmployee.vue";
-
+import BuyerLayout from "../layout/Buyer/BuyerLayout.vue";
+import ProtectedBuyer from "../layout/Buyer/ProtectedBuyer.vue";
 // Lazy-load layouts and pages
 
 const ProtectedLayout = () => import("../layout/Admin/ProtectedLayout.vue");
@@ -25,12 +26,27 @@ const Protected_LossAccessor = () =>
 const PageNotFound = () => import("@/views/errorpage/404.vue");
 
 const EmployeeAuth = () => import("../layout/Employee/EmployeeAuthLayout.vue");
+const BuyerAuth = () => import("../layout/Buyer/BuyerAuthLayout.vue");
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL || "/"),
   routes: [
+    // Home
     {
       path: "/",
+      component: AdminLayout,
+      children: [
+        {
+          path: "",
+          name: "Home",
+          component: () => import("@/views/Home/Home.vue"),
+        },
+      ],
+    },
+
+    // Admin
+    {
+      path: "/admin",
       component: AdminLayout,
       children: [
         {
@@ -46,6 +62,7 @@ const router = createRouter({
         // },
       ],
     },
+
     {
       path: "/dashboard",
       component: ProtectedLayout,
@@ -237,8 +254,60 @@ const router = createRouter({
             {
               path: "",
               name: "EmployeeSummary",
-              component: () =>
-                import("@/views/Employee/SummaryPage.vue"),
+              component: () => import("@/views/Employee/SummaryPage.vue"),
+            },
+          ],
+        },
+      ],
+    },
+
+    // Buyer
+
+    {
+      path: "/buyer",
+      component: BuyerLayout,
+      children: [
+        {
+          path: "",
+          component: BuyerAuth,
+          children: [
+            {
+              name: "BuyerLogin",
+              path: "",
+              component: () => import("@/views/Buyer/BuyerLogin.vue"),
+            },
+          ],
+        },
+        {
+          path: "register",
+          component: BuyerAuth,
+          children: [
+            {
+              name: "BuyerRegister",
+              path: "",
+              component: () => import("@/views/Buyer/BuyerRegister.vue"),
+            },
+          ],
+        },
+        {
+          path: "verify-email",
+          component: BuyerAuth,
+          children: [
+            {
+              name: "BuyerVerifyEmail",
+              path: "",
+              component: () => import("@/views/Buyer/BuyerVerifyEmail.vue"),
+            },
+          ],
+        },
+        {
+          path: "dashboard",
+          component: ProtectedBuyer,
+          children: [
+            {
+              path: "",
+              name: "BuyerSummary",
+              component: () => import("@/views/Buyer/SummaryPage.vue"),
             },
           ],
         },
