@@ -7,7 +7,7 @@
           <router-link to="/">BuyerPortal</router-link>
         </div>
         <div class="nav-links">
-          <router-link to="/buyer/login" class="nav-link">Login</router-link>
+          <router-link to="/buyer" class="nav-link">Login</router-link>
           <router-link to="/buyer/register" class="nav-link btn-primary">Register</router-link>
         </div>
       </div>
@@ -22,7 +22,7 @@
           <div class="cta-buttons">
             <router-link to="/buyer/register" class="btn btn-primary">Get Started</router-link>
             <router-link to="/features" class="btn btn-outline">Learn More</router-link>
-          </div>
+          </div>   
         </div>
         <div class="hero-image">
           <img src="@/assets/images/landing/features/img-2.png" alt="Buyer portal illustration">

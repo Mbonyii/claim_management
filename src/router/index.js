@@ -258,6 +258,17 @@ const router = createRouter({
             },
           ],
         },
+        {
+          path: "dashboard/review-salvages",
+          component: ProtectedEmployee,
+          children: [
+            {
+              path: "",
+              name: "EmployeeReviewSalvages",
+              component: () => import("@/views/Salvage/Review_salvage.vue"),
+            },
+          ],
+        },
       ],
     },
 

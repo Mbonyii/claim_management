@@ -10,7 +10,7 @@
     <nav>
       <!-- Dashboard route with unique home icon -->
       <router-link 
-        to="/insurance_company/dashboard" 
+        to="/employee/dashboard" 
         class="nav-link" 
         exact-active-class="active"
       >
@@ -25,7 +25,7 @@
 
       <!-- Loss Accessor route -->
       <router-link
-        to="/insurance_company/dashboard/review-accessor"
+        to="/employee/dashboard/review-salvages"
         class="nav-link"
         exact-active-class="active"
       >
@@ -33,7 +33,7 @@
           <i class="ri-briefcase-line align-middle"></i>
         </div>
         <span class="link-name">
-          Loss Accessor
+          Salvages
         </span>
       </router-link>
 
