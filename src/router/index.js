@@ -103,6 +103,13 @@ const router = createRouter({
           component: () =>
             import("@/views/Admin/permission/Review_Employee.vue"),
         },
+
+        {
+          path: "all-buyers",
+          name: "all-buyers",
+          component: () =>
+            import("@/views/Admin/permission/Review_Buyers.vue"),
+        },
       ],
     },
 

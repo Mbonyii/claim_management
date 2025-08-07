@@ -48,10 +48,9 @@ export const BuyerService = {
 
   async verifyBuyer(token) {
     try {
-      const response = await axios.post(
-        `${API_URL}/api/buyer/verify`,
-        { token }
-      );
+      const response = await axios.post(`${API_URL}/api/buyer/verify`, {
+        token,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Verification failed");
@@ -61,12 +60,9 @@ export const BuyerService = {
   // Buyer Profile Management
   async getProfile() {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/buyer/profile`,
-        {
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/buyer/profile`, {
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch profile");
@@ -90,13 +86,10 @@ export const BuyerService = {
 
   async deleteAccount(password) {
     try {
-      const response = await axios.delete(
-        `${API_URL}/api/buyer/account`,
-        {
-          data: { password },
-          withCredentials: true,
-        }
-      );
+      const response = await axios.delete(`${API_URL}/api/buyer/account`, {
+        data: { password },
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to delete account");
@@ -118,15 +111,18 @@ export const BuyerService = {
   },
 
   // Admin Functions
-  async getAllBuyers(page = 1, limit = 10, search = "", sortBy = 'createdAt', sortOrder = 'DESC') {
+  async getAllBuyers(
+    page = 1,
+    limit = 10,
+    search = "",
+    sortBy = "createdAt",
+    sortOrder = "DESC"
+  ) {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/buyer/admin/buyers`,
-        {
-          params: { page, limit, search, sortBy, sortOrder },
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/buyer/admin/buyers`, {
+        params: { page, limit, search, sortBy, sortOrder },
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch buyers");
@@ -146,6 +142,18 @@ export const BuyerService = {
     }
   },
 
+  async adminVerifyBuyer(buyerId) {
+    try {
+      const response = await axios.post(
+        `${API_URL}/api/buyer/admin/verify-buyer/${buyerId}`,
+        {},
+        { withCredentials: true }
+      );
+      return response.data;
+    } catch (error) {
+      this.handleError(error, "Failed to verify buyer");
+    }
+  },
   // Error handling utility
   handleError(error, defaultMessage) {
     if (error.response) {
