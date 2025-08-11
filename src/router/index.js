@@ -341,6 +341,18 @@ const router = createRouter({
             },
           ],
         },
+
+        {
+          path: "dashboard/bids",
+          component: ProtectedBuyer,
+          children: [
+            {
+              path: "",
+              name: "BuyerBids",
+              component: () => import("@/views/Buyer/Bids.vue"),
+            },
+          ],
+        },
       ],
     },
 

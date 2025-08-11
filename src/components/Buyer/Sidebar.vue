@@ -24,7 +24,7 @@
 
       <!-- Purchases route -->
       <router-link
-        to="/buyer/dashboard/purchases"
+        to="/buyer/dashboard/bids"
         class="nav-link"
         exact-active-class="active"
       >
@@ -32,12 +32,12 @@
           <i class="ri-shopping-bag-line align-middle"></i>
         </div>
         <span class="link-name">
-          My Purchases
+          My Bids
         </span>
       </router-link>
 
       <!-- Profile route -->
-      <router-link
+      <!-- <router-link
         to="/buyer/dashboard/profile"
         class="nav-link"
         exact-active-class="active"
@@ -48,7 +48,7 @@
         <span class="link-name">
           Profile
         </span>
-      </router-link>
+      </router-link> -->
     </nav>
   </div>
 </template>
