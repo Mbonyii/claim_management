@@ -41,6 +41,18 @@ const router = createRouter({
           name: "Home",
           component: () => import("@/views/Home/Home.vue"),
         },
+
+        {
+          path: "open-to-bid",
+          name: "openToBif",
+          component: () => import("@/views/Home/OpenToBidItems.vue"),
+        },
+        {
+      path: "open-to-bid/details/:id",
+      name: "openToBidDetails",
+      component: () => import("@/views/Home/OpenToBidItemDetails.vue"),
+      props: true,
+    },
       ],
     },
 

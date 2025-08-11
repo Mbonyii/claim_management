@@ -201,6 +201,18 @@ export const SalvageItemService = {
     }
   },
 
+  // Get a single open to bid item by ID
+  async getOpenToBidItem(id) {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/salvage-items/open-to-bid/${id}`
+      );
+      return response.data;
+    } catch (error) {
+      this.handleError(error, "Failed to fetch open to bid item");
+    }
+  },
+
   // Error handling utility
   handleError(error, defaultMessage) {
     if (error.response) {

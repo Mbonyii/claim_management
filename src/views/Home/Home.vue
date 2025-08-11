@@ -21,7 +21,7 @@
           <p class="subtitle">Your gateway to seamless purchasing experiences</p>
           <div class="cta-buttons">
             <router-link to="/buyer/register" class="btn btn-primary">Get Started</router-link>
-            <router-link to="/features" class="btn btn-outline">Learn More</router-link>
+            <router-link to="/open-to-bid" class="btn btn-outline">See More</router-link>
           </div>   
         </div>
         <div class="hero-image">
