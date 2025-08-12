@@ -103,14 +103,14 @@
                 >
                   <i class="ri-close-line"></i> Withdraw
                 </button>
-                <button
+                <!-- <button
                   v-if="bid.status === 'ACCEPTED'"
                   @click="showPaymentModal(bid)"
                   class="btn btn-sm btn-success"
                   title="Proceed to Payment"
                 >
                   <i class="ri-money-dollar-circle-line"></i> Pay
-                </button>
+                </button> -->
                 <button
                   @click="showDetailsModal(bid)"
                   class="btn btn-sm btn-outline-primary"
@@ -189,14 +189,14 @@
               >
                 <i class="ri-close-line"></i>
               </button>
-              <button
+              <!-- <button
                 v-if="bid.status === 'ACCEPTED'"
                 @click="showPaymentModal(bid)"
                 class="btn btn-sm btn-success"
                 title="Proceed to Payment"
               >
                 <i class="ri-money-dollar-circle-line"></i>
-              </button>
+              </button> -->
               <button
                 @click="showDetailsModal(bid)"
                 class="btn btn-sm btn-outline-primary"
@@ -243,7 +243,6 @@
         </div>
       </div>
 
-      <!-- Details Modal -->
       <!-- Details Modal -->
       <div
         class="modal fade"

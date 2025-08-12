@@ -38,20 +38,19 @@
       </router-link>
 
       <router-link
-        to="/insurance_company/dashboard/review-employee"
+        to="/employee/dashboard/review-bids"
         class="nav-link"
         exact-active-class="active"
       >
         <div class="icon-container">
-          <i class="ri-user-2-line align-middle"></i>
+          <i class="ri-coins-line align-middle"></i>
 
         </div>
         <span class="link-name">
-        Employee
+        Bids
         </span>
       </router-link>
 
-      <!-- Loop through dynamic modules from the database -->
       <router-link
         v-for="module in modules"
         :key="module.id"

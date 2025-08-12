@@ -48,11 +48,11 @@ const router = createRouter({
           component: () => import("@/views/Home/OpenToBidItems.vue"),
         },
         {
-      path: "open-to-bid/details/:id",
-      name: "openToBidDetails",
-      component: () => import("@/views/Home/OpenToBidItemDetails.vue"),
-      props: true,
-    },
+          path: "open-to-bid/details/:id",
+          name: "openToBidDetails",
+          component: () => import("@/views/Home/OpenToBidItemDetails.vue"),
+          props: true,
+        },
       ],
     },
 
@@ -119,8 +119,7 @@ const router = createRouter({
         {
           path: "all-buyers",
           name: "all-buyers",
-          component: () =>
-            import("@/views/Admin/permission/Review_Buyers.vue"),
+          component: () => import("@/views/Admin/permission/Review_Buyers.vue"),
         },
       ],
     },
@@ -285,6 +284,30 @@ const router = createRouter({
               path: "",
               name: "EmployeeReviewSalvages",
               component: () => import("@/views/Salvage/Review_salvage.vue"),
+            },
+          ],
+        },
+
+        {
+          path: "/dashboard/salvage/bids/:id",
+          component: ProtectedEmployee,
+          children: [
+            {
+              path: "",
+              name: "EmployeeItemBids",
+              component: () => import("@/views/Salvage/SalvageBids.vue"),
+            },
+          ],
+        },
+        
+        {
+          path: "dashboard/review-bids",
+          component: ProtectedEmployee,
+          children: [
+            {
+              path: "",
+              name: "EmployeeReviewBids",
+              component: () => import("@/views/Employee/Bids.vue"),
             },
           ],
         },

@@ -11,17 +11,19 @@
     <div class="table_body">
       <!-- Search and Add Button -->
       <div class="d-flex justify-content-between mb-4" id="wrap-func-module">
-        <div class="d-flex wrapped-children">
+        <div class="d-flex wrapped-children" style="gap: 10px">
           <input
             v-model="searchTerm"
             type="text"
-            class="form-control me-3"
+            class="form-control"
+            style="min-width: 200px"
             placeholder="Search by name, part number..."
             :disabled="isFormDisabled"
           />
           <select
             v-model="searchCondition"
-            class="form-control me-3"
+            class="form-control"
+            style="min-width: 150px"
             :disabled="isFormDisabled"
           >
             <option value="">All Conditions</option>
@@ -34,6 +36,7 @@
           <select
             v-model="searchPartType"
             class="form-control"
+            style="min-width: 150px"
             :disabled="isFormDisabled"
           >
             <option value="">All Part Types</option>
@@ -43,13 +46,24 @@
             <option value="Door">Door</option>
             <option value="Other">Other</option>
           </select>
+          <select
+            v-model="searchStatus"
+            class="form-control"
+            style="min-width: 150px"
+            :disabled="isFormDisabled"
+          >
+            <option value="">All Statuses</option>
+            <option value="AVAILABLE">Available</option>
+            <option value="OPEN_TO_BID">Open to Bid</option>
+            <option value="SOLD">Sold</option>
+          </select>
         </div>
 
         <!-- Clear Search Button -->
         <button
           @click="clearSearch"
           class="btn btn-secondary ms-3 wrapped-children"
-          v-if="searchTerm || searchCondition || searchPartType"
+          v-if="searchTerm || searchCondition || searchPartType || searchStatus"
         >
           Clear Search
         </button>
@@ -125,65 +139,83 @@
                 class="hstack gap-3 fs-15"
                 style="text-align: center; margin: auto"
               >
+                <template v-if="!item.isSold">
+                  <a
+                    href="javascript:void(0);"
+                    @click="showModal('update', item)"
+                    class="link-primary"
+                    title="Update Item"
+                    style="
+                      height: 30px;
+                      width: 30px;
+                      border-radius: 5px;
+                      background-color: #75a9ee31;
+                      padding-top: 5px;
+                    "
+                  >
+                    <i class="ri-pencil-line"></i>
+                  </a>
+                  <a
+                    href="javascript:void(0);"
+                    @click="confirmDelete(item.id)"
+                    class="link-danger"
+                    title="Delete Item"
+                    style="
+                      height: 30px;
+                      width: 30px;
+                      border-radius: 5px;
+                      background-color: #c06d7852;
+                      padding-top: 5px;
+                    "
+                  >
+                    <i class="ri-delete-bin-5-line"></i>
+                  </a>
+                  <a
+                    href="javascript:void(0);"
+                    @click="toggleBidStatus(item)"
+                    class="link-info"
+                    title="Toggle Bid Status"
+                    style="
+                      height: 30px;
+                      width: 30px;
+                      border-radius: 5px;
+                      background-color: #75e5ee31;
+                      padding-top: 5px;
+                    "
+                  >
+                    <i class="ri-auction-line"></i>
+                  </a>
+                  <a
+                    href="javascript:void(0);"
+                    @click="markAsSold(item)"
+                    class="link-success"
+                    title="Mark as Sold"
+                    style="
+                      height: 30px;
+                      width: 30px;
+                      border-radius: 5px;
+                      background-color: #75eea931;
+                      padding-top: 5px;
+                    "
+                  >
+                    <i class="ri-money-dollar-circle-line"></i>
+                  </a>
+                </template>
+
                 <a
                   href="javascript:void(0);"
-                  @click="showModal('update', item)"
-                  class="link-primary"
-                  title="Update Item"
+                  @click="viewBids(item)"
+                  class="link-dark"
+                  title="View Bids"
                   style="
                     height: 30px;
                     width: 30px;
                     border-radius: 5px;
-                    background-color: #75a9ee31;
+                    background-color: #e2e3e531;
                     padding-top: 5px;
                   "
                 >
-                  <i class="ri-pencil-line"></i>
-                </a>
-                <a
-                  href="javascript:void(0);"
-                  @click="confirmDelete(item.id)"
-                  class="link-danger"
-                  title="Delete Item"
-                  style="
-                    height: 30px;
-                    width: 30px;
-                    border-radius: 5px;
-                    background-color: #c06d7852;
-                    padding-top: 5px;
-                  "
-                >
-                  <i class="ri-delete-bin-5-line"></i>
-                </a>
-                <a
-                  href="javascript:void(0);"
-                  @click="toggleBidStatus(item)"
-                  class="link-info"
-                  title="Toggle Bid Status"
-                  style="
-                    height: 30px;
-                    width: 30px;
-                    border-radius: 5px;
-                    background-color: #75e5ee31;
-                    padding-top: 5px;
-                  "
-                >
-                  <i class="ri-auction-line"></i>
-                </a>
-                <a
-                  href="javascript:void(0);"
-                  @click="markAsSold(item)"
-                  class="link-success"
-                  title="Mark as Sold"
-                  style="
-                    height: 30px;
-                    width: 30px;
-                    border-radius: 5px;
-                    background-color: #75eea931;
-                    padding-top: 5px;
-                  "
-                >
-                  <i class="ri-money-dollar-circle-line"></i>
+                  <i class="ri-list-check"></i>
                 </a>
               </div>
             </td>
@@ -247,65 +279,83 @@
               class="hstack gap-3 fs-15"
               style="text-align: center; margin: auto"
             >
+              <template v-if="!item.isSold">
+                <a
+                  href="javascript:void(0);"
+                  @click="showModal('update', item)"
+                  class="link-primary"
+                  title="Update Item"
+                  style="
+                    height: 30px;
+                    width: 30px;
+                    border-radius: 5px;
+                    background-color: #75a9ee31;
+                    padding-top: 5px;
+                  "
+                >
+                  <i class="ri-pencil-line"></i>
+                </a>
+                <a
+                  href="javascript:void(0);"
+                  @click="confirmDelete(item.id)"
+                  class="link-danger"
+                  title="Delete Item"
+                  style="
+                    height: 30px;
+                    width: 30px;
+                    border-radius: 5px;
+                    background-color: #c06d7852;
+                    padding-top: 5px;
+                  "
+                >
+                  <i class="ri-delete-bin-5-line"></i>
+                </a>
+                <a
+                  href="javascript:void(0);"
+                  @click="toggleBidStatus(item)"
+                  class="link-info"
+                  title="Toggle Bid Status"
+                  style="
+                    height: 30px;
+                    width: 30px;
+                    border-radius: 5px;
+                    background-color: #75e5ee31;
+                    padding-top: 5px;
+                  "
+                >
+                  <i class="ri-auction-line"></i>
+                </a>
+                <a
+                  href="javascript:void(0);"
+                  @click="markAsSold(item)"
+                  class="link-success"
+                  title="Mark as Sold"
+                  style="
+                    height: 30px;
+                    width: 30px;
+                    border-radius: 5px;
+                    background-color: #75eea931;
+                    padding-top: 5px;
+                  "
+                >
+                  <i class="ri-money-dollar-circle-line"></i>
+                </a>
+              </template>
+
               <a
                 href="javascript:void(0);"
-                @click="showModal('update', item)"
-                class="link-primary"
-                title="Update Item"
+                @click="viewBids(item)"
+                class="link-dark"
+                title="View Bids"
                 style="
                   height: 30px;
                   width: 30px;
                   border-radius: 5px;
-                  background-color: #75a9ee31;
+                  background-color: #e2e3e531;
                   padding-top: 5px;
                 "
               >
-                <i class="ri-pencil-line"></i>
-              </a>
-              <a
-                href="javascript:void(0);"
-                @click="confirmDelete(item.id)"
-                class="link-danger"
-                title="Delete Item"
-                style="
-                  height: 30px;
-                  width: 30px;
-                  border-radius: 5px;
-                  background-color: #c06d7852;
-                  padding-top: 5px;
-                "
-              >
-                <i class="ri-delete-bin-5-line"></i>
-              </a>
-              <a
-                href="javascript:void(0);"
-                @click="toggleBidStatus(item)"
-                class="link-info"
-                title="Toggle Bid Status"
-                style="
-                  height: 30px;
-                  width: 30px;
-                  border-radius: 5px;
-                  background-color: #75e5ee31;
-                  padding-top: 5px;
-                "
-              >
-                <i class="ri-auction-line"></i>
-              </a>
-              <a
-                href="javascript:void(0);"
-                @click="markAsSold(item)"
-                class="link-success"
-                title="Mark as Sold"
-                style="
-                  height: 30px;
-                  width: 30px;
-                  border-radius: 5px;
-                  background-color: #75eea931;
-                  padding-top: 5px;
-                "
-              >
-                <i class="ri-money-dollar-circle-line"></i>
+                <i class="ri-list-check"></i>
               </a>
             </div>
           </h4>
@@ -721,6 +771,7 @@ export default {
         condition: "USED_GOOD",
         estimatedValue: 0,
         quantity: 1,
+
         unitPrice: null,
         notes: "",
         isOpenToBid: false,
@@ -736,6 +787,7 @@ export default {
       searchTerm: "",
       searchCondition: "",
       searchPartType: "",
+      searchStatus: "",
       page: 0,
       itemsPerPage: 10,
       pageButtons: [],
@@ -772,6 +824,17 @@ export default {
         .filter((item) => {
           if (!this.searchPartType) return true;
           return item.partType === this.searchPartType;
+        })
+        .filter((item) => {
+          if (!this.searchStatus) return true;
+          if (this.searchStatus === "AVAILABLE") {
+            return !item.isSold && !item.isOpenToBid;
+          } else if (this.searchStatus === "OPEN_TO_BID") {
+            return item.isOpenToBid && !item.isSold;
+          } else if (this.searchStatus === "SOLD") {
+            return item.isSold;
+          }
+          return true;
         });
     },
     currentSalvageItems() {
@@ -834,6 +897,9 @@ export default {
       }
     },
 
+    viewBids(item) {
+      this.$router.push(`/dashboard/salvage/bids/${item.id}`);
+    },
     handleImageError(event) {
       event.target.src = this.defaultImage;
       console.log(event);
@@ -882,6 +948,9 @@ export default {
       this.searchTerm = "";
       this.searchCondition = "";
       this.searchPartType = "";
+      this.searchStatus = "";
+      this.page = 0;
+      this.setPagination();
     },
 
     getConditionBadge(condition) {

@@ -213,6 +213,20 @@ export const SalvageItemService = {
     }
   },
 
+  async getItemBids(itemId) {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/salvage-items/${itemId}/bids`,
+        {
+          withCredentials: true,
+        }
+      );
+      return response.data;
+    } catch (error) {
+      this.handleError(error, "Failed to fetch item bids");
+    }
+  },
+
   // Error handling utility
   handleError(error, defaultMessage) {
     if (error.response) {
