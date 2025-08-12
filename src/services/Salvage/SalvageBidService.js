@@ -11,7 +11,7 @@ export const SalvageBidService = {
         {
           salvageItemId,
           bidAmount,
-          notes
+          notes,
         },
         {
           withCredentials: true,
@@ -26,17 +26,14 @@ export const SalvageBidService = {
   // Get buyer's bids
   async getBuyerBids(page = 1, limit = 10, status = null) {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/bids/buyer`,
-        {
-          params: {
-            page,
-            limit,
-            status
-          },
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/bids/buyer`, {
+        params: {
+          page,
+          limit,
+          status,
+        },
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch buyer bids");
@@ -46,13 +43,10 @@ export const SalvageBidService = {
   // Get employee's bidded items
   async getEmployeeBiddedItems(page = 1, limit = 10) {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/bids/employee/items`,
-        {
-          params: { page, limit },
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/bids/employee/items`, {
+        params: { page, limit },
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch employee bidded items");
@@ -62,13 +56,10 @@ export const SalvageBidService = {
   // Get company's bidded items
   async getCompanyBiddedItems(page = 1, limit = 10) {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/bids/company/items`,
-        {
-          params: { page, limit },
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/bids/company/items`, {
+        params: { page, limit },
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch company bidded items");
@@ -126,19 +117,32 @@ export const SalvageBidService = {
   // Get bids for a specific item
   async getBidsForItem(itemId, page = 1, limit = 10, status = null) {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/bids/item/${itemId}`,
-        {
-          params: {
-            page,
-            limit,
-            status
-          }
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/bids/item/${itemId}`, {
+        params: {
+          page,
+          limit,
+          status,
+        },
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch bids for item");
+    }
+  },
+
+  async getAllBids(page = 1, limit = 10, status = null) {
+    try {
+      const response = await axios.get(`${API_URL}/api/bids/all`, {
+        params: {
+          page,
+          limit,
+          status,
+        },
+        withCredentials: true,
+      });
+      return response.data;
+    } catch (error) {
+      this.handleError(error, "Failed to fetch all bids");
     }
   },
 

@@ -907,7 +907,7 @@ export default {
 
     async fetchSalvageItems() {
       try {
-        const response = await SalvageItemService.getAllSalvageItems();
+        const response = await SalvageItemService.getItemsByEmployee();
         if (response.data) {
           this.salvageItems = Array.isArray(response.data)
             ? response.data

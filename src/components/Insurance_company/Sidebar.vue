@@ -83,7 +83,7 @@
       </router-link>
 
       <router-link
-        to="/insurance_company/dashboard/review-salvages"
+        to="/insurance_company/dashboard/salvage/all"
         class="nav-link"
         exact-active-class="active"
       >
@@ -126,7 +126,7 @@ export default {
     },
     getIcon(module_name) {
       if (module_name === "Dashboard") {
-        return "ri-home-4-line"; // Unique home icon for Dashboard
+        return "ri-home-4-line";
       }
       if (!module_name) {
         return "ri-user-line";

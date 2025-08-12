@@ -121,6 +121,22 @@ const router = createRouter({
           name: "all-buyers",
           component: () => import("@/views/Admin/permission/Review_Buyers.vue"),
         },
+        {
+          path: "all-salvages",
+          name: "review-All-Salvages",
+          component: () =>
+            import("@/views/Admin/Review_salvage.vue"),
+        },
+        {
+          path: "all-salvages/bids/:id",
+          name: "review-bids",
+          component: () => import("@/views/Admin/SalvageBids.vue"),
+        },
+        {
+          path: "all-bids/",
+          name: "all-bids",
+          component: () => import("@/views/Admin/AllSalvages.vue"),
+        },
       ],
     },
 
@@ -191,6 +207,18 @@ const router = createRouter({
                 import(
                   "@/views/insurance_company/Quotations/Quotation_report.vue"
                 ),
+            },
+            {
+              path: "salvage/all",
+              name: "review-Company-salvages",
+              component: () =>
+                import("@/views/insurance_company/Review_salvage.vue"),
+            },
+            {
+              path: "/insurance_company/dashboard/salvage/bids/:id",
+              name: "review-Company-bids",
+              component: () =>
+                import("@/views/insurance_company/SalvageBids.vue"),
             },
           ],
         },
@@ -299,7 +327,7 @@ const router = createRouter({
             },
           ],
         },
-        
+
         {
           path: "dashboard/review-bids",
           component: ProtectedEmployee,

@@ -1,12 +1,17 @@
 <template>
   <div class="page">
     <!-- Title and Back Button -->
-    <div class="d-flex justify-content-between align-items-center mb-4" style="margin-top: 20px">
+    <div
+      class="d-flex justify-content-between align-items-center mb-4"
+      style="margin-top: 20px"
+    >
       <div>
         <h1 style="font-size: 22px; margin-top: 20px">
           Bids Management for Item #{{ itemId }}
         </h1>
-        <p style="margin-bottom: 20px">View and manage bids for this salvage item</p>
+        <p style="margin-bottom: 20px">
+          View and manage bids for this salvage item
+        </p>
       </div>
       <button @click="goBack" class="btn btn-secondary">
         <i class="ri-arrow-left-line"></i> Back to Items
@@ -81,7 +86,7 @@
                 {{ bid.status }}
               </span>
             </td>
-            <td>{{ bid.notes || 'N/A' }}</td>
+            <td>{{ bid.notes || "N/A" }}</td>
             <td>
               <div
                 class="hstack gap-3 fs-15"
@@ -164,7 +169,7 @@
             }}</span>
           </h4>
           <h4>
-            Notes: <span>{{ bid.notes || 'N/A' }}</span>
+            Notes: <span>{{ bid.notes || "N/A" }}</span>
           </h4>
           <h4 style="display: flex">
             Actions:
@@ -302,11 +307,7 @@
               >
                 Cancel
               </button>
-              <button
-                @click="rejectBid"
-                type="button"
-                class="btn btn-danger"
-              >
+              <button @click="rejectBid" type="button" class="btn btn-danger">
                 Confirm Rejection
               </button>
             </div>
@@ -345,11 +346,11 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Phone:</label>
-                  <p>{{ selectedBuyer.phone || 'N/A' }}</p>
+                  <p>{{ selectedBuyer.phone || "N/A" }}</p>
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Company:</label>
-                  <p>{{ selectedBuyer.company || 'N/A' }}</p>
+                  <p>{{ selectedBuyer.company || "N/A" }}</p>
                 </div>
               </div>
             </div>
@@ -382,6 +383,7 @@ export default {
       searchTerm: "",
       searchStatus: "",
       page: 0,
+      item: null,
       itemsPerPage: 10,
       pageButtons: [],
       isFormDisabled: false,
@@ -445,7 +447,9 @@ export default {
       }
     },
     setPagination() {
-      const totalPages = Math.ceil(this.filteredBids.length / this.itemsPerPage);
+      const totalPages = Math.ceil(
+        this.filteredBids.length / this.itemsPerPage
+      );
       this.pageButtons = Array.from(
         { length: totalPages },
         (_, index) => index
@@ -470,15 +474,18 @@ export default {
         this.isFormDisabled = true;
         const response = await SalvageItemService.getItemBids(this.itemId);
         if (response.success && response.data) {
-          this.bids = response.data;
+          this.bids = response.data.bids || [];
+          this.item = response.data.item || null;
         } else {
           this.bids = [];
+          this.item = null;
         }
         this.setPagination();
       } catch (error) {
         console.error("Error fetching bids:", error);
         Swal.fire("Error", "Failed to fetch bids", "error");
         this.bids = [];
+        this.item = null;
       } finally {
         this.isFormDisabled = false;
       }
@@ -518,13 +525,16 @@ export default {
       try {
         if (!this.selectedBid) return;
 
-        await SalvageBidService.rejectBid(this.selectedBid.id, this.rejectReason);
+        await SalvageBidService.rejectBid(
+          this.selectedBid.id,
+          this.rejectReason
+        );
         Swal.fire("Success!", "Bid has been rejected", "success");
-        
+
         const modalElement = document.getElementById("rejectModal");
         const modal = bootstrap.Modal.getInstance(modalElement);
         modal.hide();
-        
+
         this.fetchBids();
       } catch (error) {
         Swal.fire("Error", "Failed to reject bid", "error");
@@ -532,12 +542,9 @@ export default {
     },
     viewBuyer(buyer) {
       this.selectedBuyer = buyer;
-      const modal = new bootstrap.Modal(
-        document.getElementById("buyerModal"),
-        {
-          backdrop: "static",
-        }
-      );
+      const modal = new bootstrap.Modal(document.getElementById("buyerModal"), {
+        backdrop: "static",
+      });
       modal.show();
     },
   },

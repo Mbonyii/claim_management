@@ -45,6 +45,7 @@ export default {
         { name: "Employee", icon: "ri-user-fill", path: "/dashboard/all-employee"},
         { name: "Buyers", icon: "ri-user-2-line", path: "/dashboard/all-buyers"},
         { name: "Salvages", icon: "ri-coins-line", path: "/dashboard/all-salvages"},
+        { name: "Salvage-Bids", icon: "ri-auction-line", path: "/dashboard/all-bids"},
       ]
     };
   },

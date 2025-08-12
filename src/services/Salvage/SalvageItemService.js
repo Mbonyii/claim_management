@@ -26,7 +26,7 @@ export const SalvageItemService = {
   async getAllSalvageItems(page = 1, limit = 10, filters = {}) {
     try {
       const response = await axios.get(
-        `${API_URL}/api/salvage-items/employee/items`,
+        `${API_URL}/api/salvage-items/`,
         {
           params: {
             page,
