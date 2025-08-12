@@ -18,14 +18,6 @@
             placeholder="Search by name,email ..."
             :disabled="isFormDisabled"
           />
-          <input
-            v-model="searchDate"
-            type="date"
-            class="form-control"
-            style="text-transform: capitalize"
-            placeholder="Search by date"
-            :disabled="isFormDisabled"
-          />
         </div>
 
         <!-- Clear Search Button -->
@@ -561,8 +553,8 @@ export default {
       }
     },
 
-    confirmResetPassword() {
-      Swal.fire({
+    async confirmResetPassword() {
+      const result = await Swal.fire({
         title: "Reset Password?",
         text: "This will generate a new default password.",
         icon: "warning",
@@ -574,80 +566,100 @@ export default {
           cancelButton: "btn btn-secondary",
         },
         buttonsStyling: false,
-      }).then(async (result) => {
-        if (result.isConfirmed) {
-          try {
-            const response = await LossAccessorService.resetAccessorPassword(
-              this.selectedLossAccessorId
-            );
-
-            // Create a temporary element for copying
-            const tempInput = document.createElement("input");
-            tempInput.style.position = "absolute";
-            tempInput.style.left = "-9999px";
-            tempInput.value = response.data.temporaryPassword;
-            document.body.appendChild(tempInput);
-
-            Swal.fire({
-              title: "Password Reset Complete",
-              html: `
-            <div class="text-start">
-              <p>New temporary password for Loss Accessor:</p>
-              <div class="input-group mb-3">
-                <input 
-                  type="text" 
-                  id="tempPassword" 
-                  class="form-control" 
-                  value="${response.data.temporaryPassword}" 
-                  readonly
-                >
-              </div>
-              <small class="text-muted">
-                This password has been emailed to the Loss Accessor.
-              </small>
-            </div>
-          `,
-              icon: "success",
-              showConfirmButton: true,
-              confirmButtonText: "Close",
-              didOpen: () => {
-                const copyBtn = document.getElementById("copyBtn");
-                const tempPassword = document.getElementById("tempPassword");
-
-                copyBtn.addEventListener("click", async () => {
-                  try {
-                    tempInput.select();
-                    document.execCommand("copy");
-
-                    // Visual feedback
-                    const originalHtml = copyBtn.innerHTML;
-                    copyBtn.innerHTML = '<i class="ri-check-line"></i> Copied!';
-                    copyBtn.classList.add("btn-success");
-                    copyBtn.classList.remove("btn-outline-secondary");
-
-                    setTimeout(() => {
-                      copyBtn.innerHTML = originalHtml;
-                      copyBtn.classList.remove("btn-success");
-                      copyBtn.classList.add("btn-outline-secondary");
-                    }, 2000);
-                  } catch (err) {
-                    console.error("Failed to copy: ", err);
-                  }
-                });
-              },
-              willClose: () => {
-                document.body.removeChild(tempInput);
-              },
-            });
-          } catch (error) {
-            Swal.fire({
-              title: "Error",
-              text: error.response?.data?.message || "Password reset failed",
-              icon: "error",
-            });
-          }
-        }
       });
+
+      if (result.isConfirmed) {
+        // Show loading indicator
+        const loadingSwal = Swal.fire({
+          title: "Processing...",
+          text: "Resetting password, please wait",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+
+        try {
+          const response = await LossAccessorService.resetAccessorPassword(
+            this.selectedLossAccessorId
+          );
+
+          // Close loading indicator
+          await loadingSwal.close();
+
+          // Create a temporary element for copying
+          const tempInput = document.createElement("input");
+          tempInput.style.position = "absolute";
+          tempInput.style.left = "-9999px";
+          tempInput.value = response.data.temporaryPassword;
+          document.body.appendChild(tempInput);
+
+          // Show success message with new password
+          await Swal.fire({
+            title: "Password Reset Complete",
+            html: `
+          <div class="text-start">
+            <p>New temporary password for Loss Accessor:</p>
+            <div class="input-group mb-3">
+              <input 
+                type="text" 
+                id="tempPassword" 
+                class="form-control" 
+                value="${response.data.temporaryPassword}" 
+                readonly
+              >
+              <button class="btn btn-outline-secondary" type="button" id="copyBtn">
+                <i class="ri-file-copy-line"></i> Copy
+              </button>
+            </div>
+            <small class="text-muted">
+              This password has been emailed to the Loss Accessor.
+            </small>
+          </div>
+        `,
+            icon: "success",
+            showConfirmButton: true,
+            confirmButtonText: "Close",
+            didOpen: () => {
+              const copyBtn = document.getElementById("copyBtn");
+              const tempPassword = document.getElementById("tempPassword");
+
+              copyBtn.addEventListener("click", async () => {
+                try {
+                  tempInput.select();
+                  document.execCommand("copy");
+
+                  // Visual feedback
+                  const originalHtml = copyBtn.innerHTML;
+                  copyBtn.innerHTML = '<i class="ri-check-line"></i> Copied!';
+                  copyBtn.classList.add("btn-success");
+                  copyBtn.classList.remove("btn-outline-secondary");
+
+                  setTimeout(() => {
+                    copyBtn.innerHTML = originalHtml;
+                    copyBtn.classList.remove("btn-success");
+                    copyBtn.classList.add("btn-outline-secondary");
+                  }, 2000);
+                } catch (err) {
+                  console.error("Failed to copy: ", err);
+                }
+              });
+            },
+            willClose: () => {
+              document.body.removeChild(tempInput);
+            },
+          });
+        } catch (error) {
+          // Close loading indicator on error
+          await loadingSwal.close();
+
+          Swal.fire({
+            title: "Error",
+            text: error.response?.data?.message || "Password reset failed",
+            icon: "error",
+          });
+        }
+      }
     },
     setPagination() {
       const totalPages = Math.ceil(
