@@ -91,7 +91,6 @@
                 class="hstack gap-3 fs-15"
                 style="text-align: center; margin: auto"
               >
-                <!-- Accept Bid Button (only for PENDING bids) -->
                 <a
                   v-if="bid.status === 'PENDING'"
                   href="javascript:void(0);"
@@ -105,11 +104,17 @@
                     background-color: #75eea931;
                     padding-top: 5px;
                   "
+                  :disabled="isLoadingAccept"
                 >
-                  <i class="ri-check-line"></i>
+                  <i v-if="!isLoadingAccept" class="ri-check-line"></i>
+                  <span
+                    v-else
+                    class="spinner-border spinner-border-sm"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
                 </a>
 
-                <!-- Reject Bid Button (only for PENDING bids) -->
                 <a
                   v-if="bid.status === 'PENDING'"
                   href="javascript:void(0);"
@@ -189,8 +194,15 @@
                   background-color: #75eea931;
                   padding-top: 5px;
                 "
+                :disabled="isLoadingAccept"
               >
-                <i class="ri-check-line"></i>
+                <i v-if="!isLoadingAccept" class="ri-check-line"></i>
+                <span
+                  v-else
+                  class="spinner-border spinner-border-sm"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
               </a>
               <a
                 v-if="bid.status === 'PENDING'"
@@ -388,6 +400,7 @@ export default {
       selectedBid: null,
       rejectReason: "",
       selectedBuyer: null,
+      isLoadingAccept: false,
     };
   },
   computed: {
@@ -503,12 +516,15 @@ export default {
         });
 
         if (result.isConfirmed) {
+          this.isLoadingAccept = true;
           await SalvageBidService.acceptBid(bidId);
-          Swal.fire("Success!", "Bid has been accepted", "success");
-          this.fetchBids();
+          await Swal.fire("Success!", "Bid has been accepted", "success");
+          await this.fetchBids();
         }
       } catch (error) {
         Swal.fire("Error", "Failed to accept bid", "error");
+      } finally {
+        this.isLoadingAccept = false;
       }
     },
     showRejectModal(bid) {
