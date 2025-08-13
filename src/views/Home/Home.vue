@@ -4,11 +4,28 @@
     <nav class="navbar">
       <div class="container">
         <div class="logo">
-          <router-link to="/">BuyerPortal</router-link>
+          <router-link to="/">
+            {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}
+          </router-link>
         </div>
         <div class="nav-links">
-          <router-link to="/buyer" class="nav-link">Login</router-link>
-          <router-link to="/buyer/register" class="nav-link btn-primary">Register</router-link>
+          <template v-if="!isBuyerLoggedIn">
+            <router-link to="/buyer" class="nav-link">Login</router-link>
+            <router-link to="/buyer/register" class="nav-link btn-primary">
+              Register
+            </router-link>
+          </template>
+          <template v-else>
+            <router-link to="/open-to-bid" class="nav-link">
+              Open Bids
+            </router-link>
+            <router-link to="/buyer/dashboard" class="nav-link">
+              Dashboard
+            </router-link>
+            <button @click="handleLogout" class="nav-link btn-primary">
+              Logout
+            </button>
+          </template>
         </div>
       </div>
     </nav>
@@ -17,15 +34,24 @@
     <section class="hero">
       <div class="container">
         <div class="hero-content">
-          <h1>Welcome to Buyer Portal</h1>
-          <p class="subtitle">Your gateway to seamless purchasing experiences</p>
+          <h1>Welcome to Salvage Portal</h1>
+          <p class="subtitle">
+            Your gateway to seamless sulvage purchasing experiences
+          </p>
           <div class="cta-buttons">
-            <router-link to="/buyer/register" class="btn btn-primary">Get Started</router-link>
-            <router-link to="/open-to-bid" class="btn btn-outline">See More</router-link>
-          </div>   
+            <router-link to="/buyer/register" class="btn btn-primary"
+              >Get Started</router-link
+            >
+            <router-link to="/open-to-bid" class="btn btn-outline"
+              >See More</router-link
+            >
+          </div>
         </div>
         <div class="hero-image">
-          <img src="@/assets/images/landing/features/img-2.png" alt="Buyer portal illustration">
+          <img
+            src="@/assets/images/landing/features/img-2.png"
+            alt="Buyer portal illustration"
+          />
         </div>
       </div>
     </section>
@@ -39,41 +65,55 @@
             <div class="feature-icon">
               <i class="ri-shopping-bag-line"></i>
             </div>
-            <h3>Easy Purchasing</h3>
-            <p>Streamlined process for all your buying needs with just a few clicks.</p>
+            <h3>Easy Biding</h3>
+            <p>
+              Streamlined process for all your biding needs with just a few
+              clicks.
+            </p>
           </div>
           <div class="feature-card">
             <div class="feature-icon">
               <i class="ri-shield-check-line"></i>
             </div>
             <h3>Secure Transactions</h3>
-            <p>Bank-level security for all your purchases and personal information.</p>
+            <p>
+              Bank-level security for all your purchases and personal
+              information.
+            </p>
           </div>
           <div class="feature-card">
             <div class="feature-icon">
               <i class="ri-history-line"></i>
             </div>
-            <h3>Order Tracking</h3>
-            <p>Real-time updates on all your purchases from order to delivery.</p>
+            <h3>Bid Tracking</h3>
+            <p>
+              Real-time updates on all your bids from bid to delivery.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Testimonials -->
-    <section class="testimonials">
+    <!-- <section class="testimonials">
       <div class="container">
         <h2>What Our Buyers Say</h2>
         <div class="testimonial-cards">
           <div class="testimonial-card">
-            <div class="quote">"This portal has transformed how we do business. The purchasing process is now 50% faster!"</div>
+            <div class="quote">
+              "This portal has transformed how we do business. The purchasing
+              process is now 50% faster!"
+            </div>
             <div class="author">
               <div class="author-name">John Smith</div>
               <div class="author-title">Procurement Manager</div>
             </div>
           </div>
           <div class="testimonial-card">
-            <div class="quote">"The intuitive interface makes it easy for our team to manage all our purchases in one place."</div>
+            <div class="quote">
+              "The intuitive interface makes it easy for our team to manage all
+              our purchases in one place."
+            </div>
             <div class="author">
               <div class="author-name">Sarah Johnson</div>
               <div class="author-title">Operations Director</div>
@@ -81,47 +121,71 @@
           </div>
         </div>
       </div>
-    </section>
+    </section> -->
 
     <!-- Call to Action -->
     <section class="cta">
       <div class="container">
         <h2>Ready to Get Started?</h2>
-        <p>Join thousands of buyers who are already simplifying their purchasing process.</p>
-        <router-link to="/buyer/register" class="btn btn-primary">Create Free Account</router-link>
+        <p>
+          Join Other of buyers who have already simplified their biding
+          process.
+        </p>
+        <router-link to="/buyer/register" class="btn btn-primary"
+          >Create Free Account</router-link
+        >
       </div>
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
-      <div class="container">
-        <div class="footer-content">
-          <div class="footer-logo">BuyerPortal</div>
-          <div class="footer-links">
-            <router-link to="/about">About Us</router-link>
-            <router-link to="/contact">Contact</router-link>
-            <router-link to="/privacy">Privacy Policy</router-link>
-            <router-link to="/terms">Terms of Service</router-link>
-          </div>
+    <div class="footer-wrapper">
+      <div class="container footer-content">
+        <div class="footer-logo">
+          {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}
         </div>
-        <div class="copyright">
-          &copy; {{ new Date().getFullYear() }} BuyerPortal. All rights reserved.
+        <div class="footer-links">
+          <router-link to="/about">About Us</router-link>
+          <router-link to="/contact">Contact</router-link>
+          <router-link to="/privacy">Privacy Policy</router-link>
+          <router-link to="/terms">Terms of Service</router-link>
         </div>
       </div>
-    </footer>
+      <div class="footer-bottom">
+        &copy; {{ new Date().getFullYear() }}
+        {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}. All rights
+        reserved.
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import { computed } from "vue";
+
 export default {
-  name: 'LandingPage'
-}
+  name: "LandingPage",
+  setup() {
+    const isBuyerLoggedIn = computed(() => {
+      return !!localStorage.getItem("buyer");
+    });
+
+    const handleLogout = () => {
+      localStorage.removeItem("buyer");
+      window.location.reload();
+    };
+
+    return {
+      isBuyerLoggedIn,
+      handleLogout,
+    };
+  },
+};
 </script>
 
 <style scoped>
 /* Base Styles */
 .landing-page {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: #333;
   line-height: 1.6;
 }
@@ -364,41 +428,6 @@ export default {
   margin-right: auto;
 }
 
-/* Footer */
-.footer {
-  padding: 50px 0 20px;
-  background-color: #222;
-  color: #aaa;
-}
-
-.footer-content {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 30px;
-}
-
-.footer-logo {
-  font-size: 24px;
-  font-weight: 700;
-  color: white;
-  margin-bottom: 15px;
-}
-
-.footer-links {
-  display: flex;
-  gap: 20px;
-}
-
-.footer-links a {
-  color: #aaa;
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-
-.footer-links a:hover {
-  color: white;
-}
-
 .copyright {
   text-align: center;
   padding-top: 20px;
@@ -411,33 +440,78 @@ export default {
     flex-direction: column;
     text-align: center;
   }
-  
+
   .cta-buttons {
     justify-content: center;
   }
-  
+
   .hero h1 {
     font-size: 36px;
   }
-  
+
   .hero .subtitle {
     font-size: 18px;
   }
-  
+
   .features-grid,
   .testimonial-cards {
     grid-template-columns: 1fr;
   }
-  
-  .footer-content {
-    flex-direction: column;
-    text-align: center;
-    gap: 20px;
-  }
-  
-  .footer-links {
-    flex-direction: column;
-    gap: 10px;
-  }
+}
+.nav-links button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 16px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.nav-links button.btn-primary {
+  background-color: #6259ca;
+  color: white;
+  border: 2px solid #6259ca;
+}
+
+.nav-links button.btn-primary:hover {
+  background-color: #4f48a5;
+  border-color: #4f48a5;
+}
+
+.footer-wrapper {
+  width: 100%;
+  background-color: #222;
+  color: #aaa;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 50px 20px 20px;
+}
+
+.footer-links a {
+  color: #aaa;
+  margin-left: 15px;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: #fff;
+}
+.footer-logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 15px;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding: 10px;
+  font-size: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 </style>

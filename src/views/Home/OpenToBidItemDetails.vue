@@ -208,26 +208,24 @@
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
-      <div class="container">
-        <div class="footer-content">
-          <div class="footer-logo">
-            {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}
-          </div>
-          <div class="footer-links">
-            <router-link to="/about">About Us</router-link>
-            <router-link to="/contact">Contact</router-link>
-            <router-link to="/privacy">Privacy Policy</router-link>
-            <router-link to="/terms">Terms of Service</router-link>
-          </div>
+    <div class="footer-wrapper">
+      <div class="container footer-content">
+        <div class="footer-logo">
+          {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}
         </div>
-        <div class="copyright">
-          &copy; {{ new Date().getFullYear() }}
-          {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}. All rights
-          reserved.
+        <div class="footer-links">
+          <router-link to="/about">About Us</router-link>
+          <router-link to="/contact">Contact</router-link>
+          <router-link to="/privacy">Privacy Policy</router-link>
+          <router-link to="/terms">Terms of Service</router-link>
         </div>
       </div>
-    </footer>
+      <div class="footer-bottom">
+        &copy; {{ new Date().getFullYear() }}
+        {{ isBuyerLoggedIn ? "SalvagePortal" : "BuyerPortal" }}. All rights
+        reserved.
+      </div>
+    </div>
 
     <!-- Bid Modal -->
     <div class="modal fade" id="bidModal" tabindex="-1" aria-hidden="true">
@@ -297,6 +295,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { SalvageItemService } from "@/services/Salvage/SalvageItemService";
+import { SalvageBidService } from "@/services/Salvage/SalvageBidService"; // Add this import
 import Swal from "sweetalert2";
 
 export default {
@@ -311,6 +310,7 @@ export default {
 
     // Bid modal related
     const bidModal = ref(null);
+    const currentItemId = ref(null); // Add this
     const bidAmount = ref(0);
     const minBidAmount = ref(0);
     const bidding = ref(false);
@@ -325,7 +325,16 @@ export default {
     };
 
     const formatCurrency = (value) => {
+      if (value === undefined || value === null || value === "") {
+        return "0.00";
+      }
+
       const num = typeof value === "string" ? parseFloat(value) : value;
+
+      if (isNaN(num)) {
+        return "0.00";
+      }
+
       return num.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -360,21 +369,18 @@ export default {
         let imageArray = [];
 
         if (typeof item.value.images === "string") {
-          // Clean the string and parse JSON if possible
           const cleaned = item.value.images
             .replace(/^"|"$/g, "")
             .replace(/\\/g, "");
           try {
             imageArray = JSON.parse(cleaned);
           } catch {
-            // If not JSON, treat as single image
             imageArray = [cleaned];
           }
         } else if (Array.isArray(item.value.images)) {
           imageArray = item.value.images;
         }
 
-        // Process each image to get full URL
         return imageArray
           .map((img) => {
             const cleanedImg = img.replace(/^"|"$/g, "").replace(/^\//, "");
@@ -382,7 +388,7 @@ export default {
               ? cleanedImg
               : `${import.meta.env.VITE_API_URL}/uploads/${cleanedImg}`;
           })
-          .filter((img) => img); // Filter out empty/null images
+          .filter((img) => img);
       } catch (e) {
         console.error("Error parsing images:", e);
         return [];
@@ -421,9 +427,14 @@ export default {
       event.target.src = require("@/assets/images/products/img-5.png");
     };
 
+    const validateBidAmount = () => {
+      // Add this function
+      return bidAmount.value >= minBidAmount.value;
+    };
+
     const handleBidClick = () => {
-      // Check if user is logged in
-      if (!isBuyerLoggedIn.value) {
+      const buyer = JSON.parse(localStorage.getItem("buyer"));
+      if (!buyer) {
         Swal.fire({
           title: "Login Required",
           text: "You need to login as a buyer to place a bid",
@@ -445,7 +456,6 @@ export default {
       minBidAmount.value = parseFloat(item.value.reservePrice) || 0;
       bidAmount.value = minBidAmount.value;
 
-      // Show modal
       if (!bidModal.value) {
         bidModal.value = new bootstrap.Modal(
           document.getElementById("bidModal")
@@ -455,29 +465,47 @@ export default {
     };
 
     const submitBid = async () => {
+      if (!validateBidAmount()) {
+        Swal.fire({
+          title: "Invalid Bid",
+          text: `Your bid must be at least Rwf ${formatCurrency(
+            minBidAmount.value
+          )}`,
+          icon: "error",
+        });
+        return;
+      }
+
       try {
         bidding.value = true;
 
-        // Call API to place bid
-        const response = await SalvageItemService.placeBid(item.value.id, {
-          amount: bidAmount.value,
-        });
+        // Call API to place bid using the SalvageBidService
+        const response = await SalvageBidService.createBid(
+          currentItemId.value,
+          bidAmount.value
+        );
 
-        // Show success message
         Swal.fire({
           title: "Success!",
-          text: response.message || "Your bid has been placed successfully",
+          text: "Your bid has been placed successfully",
           icon: "success",
         });
 
-        // Close modal and refresh data
         bidModal.value.hide();
-        fetchItem();
+        fetchItem(); // Refresh item data
       } catch (error) {
         console.error("Error placing bid:", error);
+        let errorMessage = "Failed to place bid";
+
+        if (error.message.includes("at least")) {
+          errorMessage = error.message;
+        } else if (error.message.includes("not available")) {
+          errorMessage = "This item is no longer available for bidding";
+        }
+
         Swal.fire({
           title: "Error",
-          text: error.message || "Failed to place bid",
+          text: errorMessage,
           icon: "error",
         });
       } finally {
@@ -635,41 +663,11 @@ export default {
   margin-bottom: 10px;
 }
 
-/* Footer */
-.footer {
-  padding: 50px 0 20px;
-  background-color: #222;
-  color: #aaa;
-  width: 100%;
-  margin: 0;
-}
-
-.footer-content {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 30px;
-}
-
 .footer-logo {
   font-size: 24px;
   font-weight: 700;
   color: white;
   margin-bottom: 15px;
-}
-
-.footer-links {
-  display: flex;
-  gap: 20px;
-}
-
-.footer-links a {
-  color: #aaa;
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-
-.footer-links a:hover {
-  color: white;
 }
 
 .copyright {
@@ -682,17 +680,6 @@ export default {
 @media (max-width: 768px) {
   .bidding-section {
     padding: 120px 0 60px;
-  }
-
-  .footer-content {
-    flex-direction: column;
-    text-align: center;
-    gap: 20px;
-  }
-
-  .footer-links {
-    flex-direction: column;
-    gap: 10px;
   }
 }
 /* Image Carousel Styles */
@@ -823,5 +810,35 @@ export default {
   .card-img-container {
     height: 300px;
   }
+}
+
+.footer-wrapper {
+  width: 100%;
+  background-color: #222;
+  color: #aaa;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 50px 20px 20px;
+}
+
+.footer-links a {
+  color: #aaa;
+  margin-left: 15px;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: #fff;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding: 10px;
+  font-size: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 </style>
