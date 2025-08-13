@@ -95,8 +95,8 @@ export default {
 }
 
 #layout-wrapper Sidebar {
-  width: 250px; /* Adjust sidebar width */
-  background-color: #f8f9fa; /* Sidebar background */
+  width: 250px;
+  background-color: #f8f9fa;
   border-right: 1px solid #ddd;
 
 }
@@ -108,7 +108,7 @@ export default {
   justify-content: flex-start;
   flex-direction: column;
   align-items: flex-start;
-  width: 80%;
+  width: 85%;
 
 
 }

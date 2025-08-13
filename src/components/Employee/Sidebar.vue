@@ -1,21 +1,20 @@
 <template>
-<div class="sidebar">
+  <div class="sidebar">
     <!-- Logo -->
-    <div class="logo" style="width:600px;">
-      <p class="title_logo" style=" color: white; text-transform: capitalize">
-        insurance
+    <div class="logo">
+      <p class="title_logo">
+        Insurance
       </p>
     </div>
     <div class="separator"></div>
     <nav>
-      <!-- Dashboard route with unique home icon -->
+      <!-- Dashboard route -->
       <router-link 
         to="/employee/dashboard" 
         class="nav-link" 
         exact-active-class="active"
       >
         <div class="icon-container">
-          <!-- Unique home icon for Dashboard -->
           <i class="ri-home-4-line align-middle"></i>
         </div>
         <span class="link-name">
@@ -23,7 +22,7 @@
         </span>
       </router-link>
 
-      <!-- Loss Accessor route -->
+      <!-- Salvages route -->
       <router-link
         to="/employee/dashboard/review-salvages"
         class="nav-link"
@@ -37,36 +36,24 @@
         </span>
       </router-link>
 
-      <router-link
-        to="/employee/dashboard/review-bids"
-        class="nav-link"
-        exact-active-class="active"
-      >
-        <div class="icon-container">
-          <i class="ri-coins-line align-middle"></i>
 
-        </div>
-        <span class="link-name">
-        Bids
-        </span>
-      </router-link>
-
+      <!-- Dynamic modules -->
       <router-link
         v-for="module in modules"
         :key="module.id"
         :to="generatePath(module.module_name)" 
+        class="nav-link"
         :class="{
           'active': isActive(generatePath(module.module_name)),
-          'disabled': !module.isActive  // Apply 'disabled' class if module is inactive
+          'disabled': !module.isActive
         }"
-        class="nav-link"
         :exact-active-class="'active'"
         :disabled="!module.isActive"
       >
-        <div :class="['icon-container', { 'active-icon': isActive(generatePath(module.module_name)), 'disabled-icon': !module.isActive }]">
+        <div class="icon-container" :class="{ 'active-icon': isActive(generatePath(module.module_name)) }">
           <i :class="getIcon(module.module_name)" class="align-middle"></i>
         </div>
-        <span :class="['link-name', { 'active-text': isActive(generatePath(module.module_name)), 'disabled-text': !module.isActive }]">
+        <span class="link-name" :class="{ 'active-text': isActive(generatePath(module.module_name)) }">
           {{ module.module_name }}
         </span>
       </router-link>
@@ -80,41 +67,30 @@ export default {
     modules: {
       type: Array,
       required: true,
+      default: () => []
     },
   },
   methods: {
     generatePath(module_name) {
-      if (!module_name) {
-        console.warn('Module name is undefined or empty');
-        return '/admin/dashboard/default-path'; 
-      }
+      if (!module_name) return '/employee/dashboard';
       const formattedName = module_name.toLowerCase().replace(/\s+/g, '-');
       return `/insurance_company/dashboard/${formattedName}`;
     },
     getIcon(module_name) {
-      if (module_name === 'Dashboard') {
-        return 'ri-home-4-line'; // Unique home icon for Dashboard
-      }
-      if (!module_name) {
-        return 'ri-user-line';
-      }
-
       const iconMap = {
-        Application: 'ri-file-list-line',
-        Accidents: 'ri-file-list-line',
+        'Dashboard': 'ri-home-4-line',
+        'Application': 'ri-file-list-line',
+        'Accidents': 'ri-car-crash-line',
         'Claim Management': 'ri-briefcase-line',
+        'Salvages': 'ri-briefcase-line',
+        'Bids': 'ri-coins-line'
       };
-
       return iconMap[module_name] || 'ri-user-line';
     },
-    
     isActive(path) {
       return this.$route.path === path;
-    },
-    
-  },
-
-
+    }
+  }
 };
 </script>
 
@@ -122,67 +98,60 @@ export default {
 .sidebar {
   background-color: #0e0e23;
   height: 100vh;
-  width: 20%;
-  left: 0;
-  padding-top: 16px;
-  padding-left: 24px;
+  width: 250px;
   position: fixed;
+  left: 0;
+  top: 0;
+  padding: 16px 0;
+  overflow-y: auto;
+  z-index: 100;
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-
-  height:53px;
-  
-  z-index:1;
-
-
-}
-.title_logo{
-  font-size: clamp(2vw,20px,3rem);
+  padding: 0 24px;
+  margin-bottom: 16px;
 }
 
+.title_logo {
+  color: white;
+  text-transform: capitalize;
+  font-size: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .separator {
-  border-bottom: 1px solid white;
-
-  width: 100%;
-  margin-bottom:30px;
-;
-
-}
-
-.dashboard-header {
-  color: white;
-  font-weight: 500;
-  margin-bottom:20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  margin: 0 24px 24px;
 }
 
 .nav-link {
   display: flex;
   align-items: center;
-  padding: 8px;
-  margin-bottom: 16px;
-  /* border-radius: 8px;
-   */
-   border-top-left-radius: 10px;
-   border-bottom-left-radius: 10px;
-  transition: background-color 0.3s, color 0.3s;
+  padding: 12px 24px;
+  margin: 4px 0;
   color: #ccc;
+  text-decoration: none;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  transition: all 0.3s ease;
 }
-
-
 
 .nav-link:hover {
-  background-color: #eaedf7;
-  color: #1c3b8c;
+  background-color: rgba(234, 237, 247, 0.1);
+  color: white;
 }
-
 
 .nav-link.active {
   background-color: #eaedf7;
-  color: white;
+  color: #6259ca;
+}
+
+.nav-link.disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .icon-container {
@@ -193,52 +162,70 @@ export default {
   justify-content: center;
   border-radius: 50%;
   transition: all 0.3s;
+  flex-shrink: 0;
 }
 
 .icon-container.active-icon {
   background-color: #6259ca;
+  color: white;
 }
 
 .link-name {
-  margin-left: 8px;
-  flex-grow: 1;
-  text-align: left;
-  color: #ccc;
-}
-
-
-.link-name.active-text {
-  color:#6259ca;
-}
-
-
-.nav-link.active {
-  background-color: #eaedf7;
-  color:#6259ca;
-}
-
-.icon-container.active-icon {
-  background-color: #6259ca;
-  color:white;
+  margin-left: 12px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .link-name.active-text {
   color: #6259ca;
+  font-weight: 500;
 }
 
-.link-name:hover { 
-  color: #6259ca;
-}
-
-@media (max-width:730px) {
-  .link-name{
+/* Responsive styles */
+@media (max-width: 992px) {
+  .sidebar {
+    width: 80px;
+    padding: 16px 8px;
+  }
+  
+  .logo {
+    padding: 0 8px;
+    justify-content: center;
+  }
+  
+  .title_logo {
+    font-size: 0;
+  }
+  
+  .title_logo:after {
+    content: "Ins";
+    font-size: 1rem;
+  }
+  
+  .link-name {
     display: none;
+  }
+  
+  .nav-link {
+    justify-content: center;
+    padding: 12px 8px;
+  }
+  
+  .separator {
+    margin: 0 8px 16px;
   }
 }
 
-@media(max-width:680px){
-.title_logo{
-  font-size: 14px;
-}
+@media (max-width: 576px) {
+  .sidebar {
+    width: 60px;
+  }
+  
+  .icon-container {
+    width: 28px;
+    height: 28px;
+  }
 }
 </style>

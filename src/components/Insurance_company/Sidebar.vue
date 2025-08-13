@@ -152,7 +152,7 @@ export default {
 .sidebar {
   background-color: #0e0e23;
   height: 100vh;
-  width: 20%;
+  width: 15%;
   left: 0;
   padding-top: 16px;
   padding-left: 24px;

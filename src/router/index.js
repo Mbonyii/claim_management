@@ -124,8 +124,7 @@ const router = createRouter({
         {
           path: "all-salvages",
           name: "review-All-Salvages",
-          component: () =>
-            import("@/views/Admin/Review_salvage.vue"),
+          component: () => import("@/views/Admin/Review_salvage.vue"),
         },
         {
           path: "all-salvages/bids/:id",
@@ -324,18 +323,6 @@ const router = createRouter({
               path: "",
               name: "EmployeeItemBids",
               component: () => import("@/views/Salvage/SalvageBids.vue"),
-            },
-          ],
-        },
-
-        {
-          path: "dashboard/review-bids",
-          component: ProtectedEmployee,
-          children: [
-            {
-              path: "",
-              name: "EmployeeReviewBids",
-              component: () => import("@/views/Employee/Bids.vue"),
             },
           ],
         },

@@ -4,10 +4,10 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 export const SalvageItemService = {
   // Create a new salvage item
-  async createSalvageItem(formData) {
+  async createCompanySalvageItem(formData) {
     try {
       const response = await axios.post(
-        `${API_URL}/api/salvage-items`,
+        `${API_URL}/api/salvage-items/company`,
         formData,
         {
           headers: {
@@ -18,24 +18,40 @@ export const SalvageItemService = {
       );
       return response.data;
     } catch (error) {
-      this.handleError(error, "Failed to create salvage item");
+      this.handleError(error, "Failed to create salvage item as company");
+    }
+  },
+
+  // Create a new salvage item as employee
+  async createEmployeeSalvageItem(formData) {
+    try {
+      const response = await axios.post(
+        `${API_URL}/api/salvage-items/employee`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          withCredentials: true,
+        }
+      );
+      return response.data;
+    } catch (error) {
+      this.handleError(error, "Failed to create salvage item as employee");
     }
   },
 
   // Get all salvage items with pagination and filters
   async getAllSalvageItems(page = 1, limit = 10, filters = {}) {
     try {
-      const response = await axios.get(
-        `${API_URL}/api/salvage-items/`,
-        {
-          params: {
-            page,
-            limit,
-            ...filters,
-          },
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/salvage-items/`, {
+        params: {
+          page,
+          limit,
+          ...filters,
+        },
+        withCredentials: true,
+      });
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch salvage items");
@@ -55,20 +71,8 @@ export const SalvageItemService = {
   },
 
   // Update a salvage item
-  async updateSalvageItem(id, updateData, images = []) {
+  async updateSalvageItem(id, formData) {
     try {
-      const formData = new FormData();
-
-      // Append all update data to formData
-      Object.keys(updateData).forEach((key) => {
-        formData.append(key, updateData[key]);
-      });
-
-      // Append images if any
-      images.forEach((image, index) => {
-        formData.append(`images`, image);
-      });
-
       const response = await axios.put(
         `${API_URL}/api/salvage-items/${id}`,
         formData,

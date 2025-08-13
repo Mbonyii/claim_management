@@ -142,7 +142,6 @@
                 <template v-if="!item.isSold">
                   <a
                     href="javascript:void(0);"
-                    @click="showModal('update', item)"
                     class="link-primary"
                     title="Update Item"
                     style="
@@ -153,6 +152,8 @@
                       padding-top: 5px;
                     "
                   >
+                    <!-- @click="showModal('update', item)" -->
+
                     <i class="ri-pencil-line"></i>
                   </a>
                   <a
@@ -542,7 +543,7 @@
                         <span class="text-danger">*</span></label
                       >
                       <div class="input-group">
-                        <span class="input-group-text">$</span>
+                        <span class="input-group-text">Rwf</span>
                         <input
                           type="number"
                           id="estimatedValue"
@@ -602,7 +603,7 @@
                         >Reserve Price <span class="text-danger">*</span></label
                       >
                       <div class="input-group">
-                        <span class="input-group-text">$</span>
+                        <span class="input-group-text">Rwf</span>
                         <input
                           type="number"
                           id="reservePrice"
@@ -626,7 +627,7 @@
                         >Unit Price (Optional)</label
                       >
                       <div class="input-group">
-                        <span class="input-group-text">$</span>
+                        <span class="input-group-text">Rwf</span>
                         <input
                           type="number"
                           id="unitPrice"
@@ -705,7 +706,7 @@
                   >Sale Price <span class="text-danger">*</span></label
                 >
                 <div class="input-group">
-                  <span class="input-group-text">$</span>
+                  <span class="input-group-text">Rwf</span>
                   <input
                     type="number"
                     id="salePrice"
@@ -795,6 +796,7 @@ export default {
       selectedItemId: null,
       selectedItemForSale: null,
       originalItem: {},
+      deletedImages: [],
     };
   },
   computed: {
@@ -855,39 +857,39 @@ export default {
       if (!images) return this.defaultImage;
 
       try {
-        // Handle the specific format you're seeing
-        if (
-          typeof images === "string" &&
-          images.includes("[") &&
-          images.includes("]")
-        ) {
-          // Remove extra quotes and slashes
-          const cleaned = images.replace(/^"|"$/g, "").replace(/\\/g, "");
-
-          // Decode the URI component
-          const decoded = decodeURIComponent(cleaned);
-
-          // Parse the JSON array
-          const imageArray = JSON.parse(decoded);
-
-          // Get the first image and clean it up
-          if (imageArray.length > 0) {
-            const firstImage = imageArray[0]
-              .replace(/^"|"$/g, "")
-              .replace(/^\//, "");
+        // Case 1: Already an array
+        if (Array.isArray(images)) {
+          if (images.length > 0) {
+            const firstImage = images[0].replace(/^\/|\\/g, "");
             return `${this.apiUrl}/uploads/${firstImage}`;
           }
+          return this.defaultImage;
         }
-        // Handle normal array case
-        else if (Array.isArray(images)) {
-          const firstImage = images[0];
-          return `${this.apiUrl}/uploads/${firstImage}`;
-        }
-        // Handle single string case
-        else if (typeof images === "string") {
-          return `${this.apiUrl}/uploads/${images
-            .replace(/^"|"$/g, "")
-            .replace(/^\//, "")}`;
+
+        // Case 2: String that might be JSON
+        if (typeof images === "string") {
+          // Try to clean up common malformations
+          let cleaned = images
+            .replace(/^"|"$/g, "") // Remove surrounding quotes
+            .replace(/\\"/g, '"') // Unescape quotes
+            .replace(/\\/g, ""); // Remove other escapes
+
+          // Try parsing as JSON
+          try {
+            const parsed = JSON.parse(cleaned);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              const firstImage = parsed[0].replace(/^\/|\\/g, "");
+              return `${this.apiUrl}/uploads/${firstImage}`;
+            }
+          } catch (e) {
+            console.log("JSON parse failed, trying as direct string");
+          }
+
+          // If JSON parse failed, try treating as direct image path
+          const directImage = cleaned.replace(/^\/|\\/g, "");
+          if (directImage) {
+            return `${this.apiUrl}/uploads/${directImage}`;
+          }
         }
 
         return this.defaultImage;
@@ -902,7 +904,6 @@ export default {
     },
     handleImageError(event) {
       event.target.src = this.defaultImage;
-      console.log(event);
     },
 
     async fetchSalvageItems() {
@@ -993,8 +994,29 @@ export default {
     },
 
     removeImage(index) {
+      const image = this.previewImages[index];
+
+      if (!this.deletedImages) {
+        this.deletedImages = [];
+      }
+
+      if (image.existing) {
+        // Use the filename we stored when loading the image
+        this.deletedImages.push(image.filename);
+      } else {
+        // Remove from new images array
+        const fileIndex = this.formData.images.findIndex(
+          (img) =>
+            img instanceof File &&
+            (img.name === image.file.name ||
+              (image.url && image.url.startsWith("blob:")))
+        );
+        if (fileIndex !== -1) {
+          this.formData.images.splice(fileIndex, 1);
+        }
+      }
+
       this.previewImages.splice(index, 1);
-      this.formData.images.splice(index, 1);
     },
 
     triggerImageInput() {
@@ -1007,15 +1029,7 @@ export default {
       if (action === "update" && item) {
         this.selectedItemId = item.id;
         this.isUpdating = true;
-        this.originalItem = {
-          ...item,
-          estimatedValue: parseFloat(item.estimatedValue || 0),
-          quantity: parseInt(item.quantity || 1),
-          unitPrice: item.unitPrice ? parseFloat(item.unitPrice) : null,
-          reservePrice: item.reservePrice
-            ? parseFloat(item.reservePrice)
-            : null,
-        };
+        this.originalItem = { ...item };
 
         // Map all fields from the item to formData
         this.formData = {
@@ -1034,37 +1048,42 @@ export default {
           images: [],
         };
 
-        // Handle images - simplified and more reliable approach
         this.previewImages = [];
+        this.deletedImages = [];
+
         if (item.images) {
           try {
+
+            // Handle the double-encoded JSON string
             let imagesArray = [];
 
-            // Handle different image formats
             if (typeof item.images === "string") {
-              // Try to parse if it's a JSON string
-              try {
-                imagesArray = JSON.parse(item.images);
-              } catch (e) {
-                // If not JSON, treat as single image string
-                imagesArray = [item.images];
-              }
+              // First remove outer quotes and unescape
+              let cleaned = item.images
+                .replace(/^"|"$/g, "")
+                .replace(/\\"/g, '"');
+
+              // Then parse the inner JSON
+              imagesArray = JSON.parse(cleaned);
             } else if (Array.isArray(item.images)) {
               imagesArray = item.images;
             }
 
-            // Process each image
-            imagesArray.forEach((img) => {
-              if (img) {
-                // Clean up the image path
-                const cleanedImg = img
-                  .replace(/^"|"$/g, "")
-                  .replace(/^\/|\\/g, "");
-                this.previewImages.push({
-                  url: `${this.apiUrl}/uploads/${cleanedImg}`,
-                });
-              }
-            });
+            // Process the cleaned images
+            if (Array.isArray(imagesArray)) {
+              imagesArray.forEach((img) => {
+                if (img) {
+                  const cleanedImg = String(img).replace(/^\/|\\/g, "");
+                  if (cleanedImg) {
+                    this.previewImages.push({
+                      url: `${this.apiUrl}/uploads/${cleanedImg}`,
+                      existing: true,
+                      filename: cleanedImg,
+                    });
+                  }
+                }
+              });
+            }
           } catch (e) {
             console.error("Error processing images:", e);
           }
@@ -1097,6 +1116,7 @@ export default {
         images: [],
       };
       this.previewImages = [];
+      this.deletedImages = [];
       this.selectedItemId = null;
       this.originalItem = {};
     },
@@ -1140,70 +1160,54 @@ export default {
         this.isFormDisabled = true;
         const formData = new FormData();
 
-        // Helper function to compare values properly
-        const hasChanged = (field, isNumber = false) => {
-          if (!this.isUpdating) return true;
+        // Append all required fields
+        formData.append("partType", this.formData.partType);
+        formData.append("name", this.formData.name);
+        formData.append("estimatedValue", this.formData.estimatedValue);
+        formData.append("condition", this.formData.condition);
+        formData.append("quantity", this.formData.quantity);
 
-          const originalValue = this.originalItem[field];
-          const newValue = this.formData[field];
-
-          if (isNumber) {
-            return parseFloat(originalValue || 0) !== parseFloat(newValue || 0);
-          }
-          return String(originalValue || "") !== String(newValue || "");
-        };
-
-        // Append all fields - only include changed fields if updating
-        if (hasChanged("partType")) {
-          formData.append("partType", this.formData.partType);
-        }
-        if (hasChanged("name")) {
-          formData.append("name", this.formData.name);
-        }
-        if (hasChanged("estimatedValue", true)) {
-          formData.append(
-            "estimatedValue",
-            this.formData.estimatedValue.toString()
-          );
-        }
-        if (hasChanged("condition")) {
-          formData.append("condition", this.formData.condition);
-        }
-        if (hasChanged("quantity", true)) {
-          formData.append("quantity", this.formData.quantity.toString());
-        }
-        if (hasChanged("partNumber") && this.formData.partNumber) {
+        // Append optional fields if they exist
+        if (this.formData.partNumber) {
           formData.append("partNumber", this.formData.partNumber);
         }
-        if (hasChanged("notes") && this.formData.notes) {
+        if (this.formData.unitPrice) {
+          formData.append("unitPrice", this.formData.unitPrice);
+        }
+        if (this.formData.notes) {
           formData.append("notes", this.formData.notes);
         }
-        if (hasChanged("isOpenToBid")) {
-          formData.append("isOpenToBid", this.formData.isOpenToBid.toString());
-        }
-        if (hasChanged("reservePrice", true) && this.formData.reservePrice) {
-          formData.append(
-            "reservePrice",
-            this.formData.reservePrice.toString()
-          );
-        }
-        if (hasChanged("unitPrice", true) && this.formData.unitPrice) {
-          formData.append("unitPrice", this.formData.unitPrice.toString());
+        if (this.formData.isOpenToBid) {
+          formData.append("isOpenToBid", this.formData.isOpenToBid);
+          formData.append("reservePrice", this.formData.reservePrice);
         }
 
-        // Append only new images that were added
-        this.formData.images.forEach((image) => {
-          if (image instanceof File) {
-            formData.append("images", image);
+        // Handle images
+        if (this.isUpdating) {
+          // For updates, send existing image filenames
+          const existingImages = this.previewImages
+            .filter((img) => img.existing)
+            .map((img) => img.filename);
+
+          if (existingImages.length > 0) {
+            formData.append("existingImages", JSON.stringify(existingImages));
           }
-        });
-
-        // For debugging - log what's being sent
-        console.log("Form data being sent:");
-        for (let [key, value] of formData.entries()) {
-          console.log(key, value);
         }
 
+        // Append new images (files)
+        this.previewImages
+          .filter((img) => !img.existing && img.file)
+          .forEach((image) => {
+            formData.append("images", image.file);
+          });
+
+        // Append deleted images
+        if (this.deletedImages && this.deletedImages.length > 0) {
+          formData.append("deletedImages", JSON.stringify(this.deletedImages));
+        }
+
+
+        // Submit to API
         let response;
         if (this.isUpdating) {
           response = await SalvageItemService.updateSalvageItem(
@@ -1211,32 +1215,30 @@ export default {
             formData
           );
         } else {
-          response = await SalvageItemService.createSalvageItem(formData);
+          response = await SalvageItemService.createEmployeeSalvageItem(formData);
         }
 
-        Swal.fire({
-          title: "Success!",
-          text: `Item has been ${
-            this.isUpdating ? "updated" : "added"
-          } successfully`,
-          icon: "success",
-          confirmButtonText: "OK",
-        }).then(() => {
-          const modalElement = document.getElementById("salvageModal");
-          const modal = bootstrap.Modal.getInstance(modalElement);
-          modal.hide();
+        if (response.success) {
+          Swal.fire(
+            "Success!",
+            `Item ${this.isUpdating ? "updated" : "created"} successfully`,
+            "success"
+          );
           this.fetchSalvageItems();
-        });
+          const modal = bootstrap.Modal.getInstance(
+            document.getElementById("salvageModal")
+          );
+          modal.hide();
+        } else {
+          Swal.fire("Error", response.message || "Operation failed", "error");
+        }
       } catch (error) {
-        console.error("Error submitting form:", error);
-        Swal.fire({
-          title: "Error!",
-          text:
-            error.response?.data?.message ||
-            "An error occurred while processing your request",
-          icon: "error",
-          confirmButtonText: "OK",
-        });
+        console.error("Submission error:", error);
+        Swal.fire(
+          "Error",
+          error.message || "Something went wrong. Please try again.",
+          "error"
+        );
       } finally {
         this.isFormDisabled = false;
       }

@@ -111,141 +111,141 @@
       </div>
 
       <!-- Table -->
-      <table class="table align-middle table-nowrap mt-10">
-        <thead style="text-align: center; background-color: #e8e9e5">
-          <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Image</th>
-            <th scope="col">Name</th>
-            <th scope="col">Part Type</th>
-            <th scope="col">Part Number</th>
-            <th scope="col">Condition</th>
-            <th scope="col">Value</th>
-            <th scope="col">Status</th>
-            <th scope="col">Added By</th>
-            <th scope="col">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="item in currentSalvageItems"
-            :key="item.id"
-            style="text-align: center"
-          >
-            <th scope="row">{{ item.id }}</th>
-            <td>
-              <img
-                :src="getImageUrl(item.images)"
-                alt="Salvage Item"
-                style="
-                  width: 60px;
-                  height: 60px;
-                  object-fit: cover;
-                  border-radius: 5px;
-                "
-              />
-            </td>
-            <td>{{ item.name }}</td>
-            <td>{{ item.partType }}</td>
-            <td>{{ item.partNumber || "N/A" }}</td>
-            <td>
-              <span :class="`badge bg-${getConditionBadge(item.condition)}`">
-                {{ formatCondition(item.condition) }}
-              </span>
-            </td>
-            <td>Rwf {{ formatCurrency(item.estimatedValue) }}</td>
-            <td>
-              <span v-if="item.isSold" class="badge bg-danger">Sold</span>
-              <span v-else-if="item.isOpenToBid" class="badge bg-warning"
-                >Open to Bid</span
-              >
-              <span v-else class="badge bg-success">Available</span>
-            </td>
-            <td>{{ item.Submitter.names || "N/A" }}</td>
-            <td style="display: flex">
-              <div
-                class="hstack gap-3 fs-15"
-                style="text-align: center; margin: auto"
-              >
-                <template v-if="!item.isSold">
-                  <a
-                    href="javascript:void(0);"
-                    @click="showModal('update', item)"
-                    class="link-primary"
-                    title="Update Item"
-                    style="
-                      height: 30px;
-                      width: 30px;
-                      border-radius: 5px;
-                      background-color: #75a9ee31;
-                      padding-top: 5px;
-                    "
-                  >
-                    <i class="ri-pencil-line"></i>
-                  </a>
-                  <a
-                    href="javascript:void(0);"
-                    @click="confirmDelete(item.id)"
-                    class="link-danger"
-                    title="Delete Item"
-                    style="
-                      height: 30px;
-                      width: 30px;
-                      border-radius: 5px;
-                      background-color: #c06d7852;
-                      padding-top: 5px;
-                    "
-                  >
-                    <i class="ri-delete-bin-5-line"></i>
-                  </a>
-                  <a
-                    href="javascript:void(0);"
-                    @click="toggleBidStatus(item)"
-                    class="link-info"
-                    title="Toggle Bid Status"
-                    style="
-                      height: 30px;
-                      width: 30px;
-                      border-radius: 5px;
-                      background-color: #75e5ee31;
-                      padding-top: 5px;
-                    "
-                  >
-                    <i class="ri-auction-line"></i>
-                  </a>
-                  <a
-                    href="javascript:void(0);"
-                    @click="markAsSold(item)"
-                    class="link-success"
-                    title="Mark as Sold"
-                    style="
-                      height: 30px;
-                      width: 30px;
-                      border-radius: 5px;
-                      background-color: #75eea931;
-                      padding-top: 5px;
-                    "
-                  >
-                    <i class="ri-money-dollar-circle-line"></i>
-                  </a>
-                </template>
-
-                <a
-                  href="javascript:void(0);"
-                  @click="viewBids(item)"
-                  class="link-dark"
-                  title="View Bids"
+      <div class="table-responsive">
+        <table class="table align-middle table-nowrap mt-10">
+          <thead style="text-align: center; background-color: #e8e9e5">
+            <tr>
+              <th scope="col">Image</th>
+              <th scope="col">Name</th>
+              <th scope="col">Part Type</th>
+              <th scope="col">Part Number</th>
+              <th scope="col">Condition</th>
+              <th scope="col">Value</th>
+              <th scope="col">Status</th>
+              <th scope="col">Added By</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="item in currentSalvageItems"
+              :key="item.id"
+              style="text-align: center"
+            >
+             
+              <td>
+                <img
+                  :src="getImageUrl(item.images)"
+                  alt="Salvage Item"
                   style="
-                    height: 30px;
-                    width: 30px;
+                    width: 60px;
+                    height: 60px;
+                    object-fit: cover;
                     border-radius: 5px;
-                    background-color: #e2e3e531;
-                    padding-top: 5px;
                   "
+                />
+              </td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.partType }}</td>
+              <td>{{ item.partNumber || "N/A" }}</td>
+              <td>
+                <span :class="`badge bg-${getConditionBadge(item.condition)}`">
+                  {{ formatCondition(item.condition) }}
+                </span>
+              </td>
+              <td>Rwf {{ formatCurrency(item.estimatedValue) }}</td>
+              <td>
+                <span v-if="item.isSold" class="badge bg-danger">Sold</span>
+                <span v-else-if="item.isOpenToBid" class="badge bg-warning"
+                  >Open to Bid</span
                 >
-                  <i class="ri-list-check"></i>
-                </a>
-                <!-- <a
+                <span v-else class="badge bg-success">Available</span>
+              </td>
+              <td>{{ item.Submitter?.names || "Company" }}</td>
+              <td style="display: flex">
+                <div
+                  class="hstack gap-3 fs-15"
+                  style="text-align: center; margin: auto"
+                >
+                  <template v-if="!item.isSold">
+                    <a
+                      href="javascript:void(0);"
+                      @click="showModal('update', item)"
+                      class="link-primary"
+                      title="Update Item"
+                      style="
+                        height: 30px;
+                        width: 30px;
+                        border-radius: 5px;
+                        background-color: #75a9ee31;
+                        padding-top: 5px;
+                      "
+                    >
+                      <i class="ri-pencil-line"></i>
+                    </a>
+                    <a
+                      href="javascript:void(0);"
+                      @click="confirmDelete(item.id)"
+                      class="link-danger"
+                      title="Delete Item"
+                      style="
+                        height: 30px;
+                        width: 30px;
+                        border-radius: 5px;
+                        background-color: #c06d7852;
+                        padding-top: 5px;
+                      "
+                    >
+                      <i class="ri-delete-bin-5-line"></i>
+                    </a>
+                    <a
+                      href="javascript:void(0);"
+                      @click="toggleBidStatus(item)"
+                      class="link-info"
+                      title="Toggle Bid Status"
+                      style="
+                        height: 30px;
+                        width: 30px;
+                        border-radius: 5px;
+                        background-color: #75e5ee31;
+                        padding-top: 5px;
+                      "
+                    >
+                      <i class="ri-auction-line"></i>
+                    </a>
+                    <a
+                      href="javascript:void(0);"
+                      @click="markAsSold(item)"
+                      class="link-success"
+                      title="Mark as Sold"
+                      style="
+                        height: 30px;
+                        width: 30px;
+                        border-radius: 5px;
+                        background-color: #75eea931;
+                        padding-top: 5px;
+                      "
+                    >
+                      <i class="ri-money-dollar-circle-line"></i>
+                    </a>
+                  </template>
+
+                  <a
+                    href="javascript:void(0);"
+                    @click="viewBids(item)"
+                    class="link-dark"
+                    title="View Bids"
+                    style="
+                      height: 30px;
+                      width: 30px;
+                      border-radius: 5px;
+                      background-color: #e2e3e531;
+                      padding-top: 5px;
+                    "
+                  >
+                    <i class="ri-list-check"></i>
+                  </a>
+                  <!-- <a
                   href="javascript:void(0);"
                   @click="viewItemDetails(item)"
                   class="link-secondary"
@@ -260,12 +260,12 @@
                 > 
                   <i class="ri-eye-line"></i>
                 </a>-->
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <!-- Mobile View -->
       <div class="documented_table">
         <div class="rowz" v-for="item in currentSalvageItems" :key="item.id">
@@ -865,46 +865,35 @@ export default {
     },
     filteredSalvageItems() {
       const searchTerm = this.searchTerm.toLowerCase();
-      return this.salvageItems
-        .map((item) => ({
-          ...item,
-          estimatedValue:
-            typeof item.estimatedValue === "string"
-              ? parseFloat(item.estimatedValue)
-              : item.estimatedValue,
-        }))
-        .filter((item) => {
-          // Search term filter
-          const matchesSearch =
-            item.name.toLowerCase().includes(searchTerm) ||
-            (item.partNumber &&
-              item.partNumber.toLowerCase().includes(searchTerm));
+      return this.salvageItems.filter((item) => {
+        // Search term filter
+        const matchesSearch =
+          item.name.toLowerCase().includes(searchTerm) ||
+          (item.partNumber &&
+            item.partNumber.toLowerCase().includes(searchTerm));
 
-          // Condition filter
-          const matchesCondition =
-            !this.searchCondition || item.condition === this.searchCondition;
+        // Condition filter
+        const matchesCondition =
+          !this.searchCondition || item.condition === this.searchCondition;
 
-          // Part type filter
-          const matchesPartType =
-            !this.searchPartType || item.partType === this.searchPartType;
+        // Part type filter
+        const matchesPartType =
+          !this.searchPartType || item.partType === this.searchPartType;
 
-          // Status filter
-          let matchesStatus = true;
-          if (this.searchStatus === "AVAILABLE") {
-            matchesStatus = !item.isSold && !item.isOpenToBid;
-          } else if (this.searchStatus === "OPEN_TO_BID") {
-            matchesStatus = item.isOpenToBid && !item.isSold;
-          } else if (this.searchStatus === "SOLD") {
-            matchesStatus = item.isSold;
-          }
+        // Status filter
+        let matchesStatus = true;
+        if (this.searchStatus === "AVAILABLE") {
+          matchesStatus = !item.isSold && !item.isOpenToBid;
+        } else if (this.searchStatus === "OPEN_TO_BID") {
+          matchesStatus = item.isOpenToBid && !item.isSold;
+        } else if (this.searchStatus === "SOLD") {
+          matchesStatus = item.isSold;
+        }
 
-          return (
-            matchesSearch &&
-            matchesCondition &&
-            matchesPartType &&
-            matchesStatus
-          );
-        });
+        return (
+          matchesSearch && matchesCondition && matchesPartType && matchesStatus
+        );
+      });
     },
     currentSalvageItems() {
       const startIndex = this.page * this.itemsPerPage;
@@ -1008,13 +997,53 @@ export default {
     async fetchSalvageItems() {
       try {
         const response = await SalvageItemService.getItemsByCompany();
-        if (response.data) {
-          this.salvageItems = Array.isArray(response.data)
+        console.log("API Response:", response);
+
+        if (response && response.data) {
+          const itemsData = Array.isArray(response.data)
             ? response.data
-            : [response.data];
+            : response.data.data || [];
+
+          this.salvageItems = itemsData.map((item) => {
+            let images = [];
+            try {
+              if (item.images) {
+                let imgStr = item.images;
+
+                if (imgStr.startsWith('"') && imgStr.endsWith('"')) {
+                  imgStr = imgStr.slice(1, -1);
+                }
+
+                imgStr = imgStr.replace(/\\/g, "");
+
+                images = JSON.parse(imgStr);
+              }
+            } catch (e) {
+              console.error("Error parsing images:", e);
+              images = [];
+            }
+
+            const submitter = item.Submitter || { names: "Company" };
+
+            return {
+              ...item,
+              images: images,
+              Submitter: submitter,
+              estimatedValue: parseFloat(item.estimatedValue || 0),
+              quantity: parseInt(item.quantity || 1),
+              unitPrice: item.unitPrice ? parseFloat(item.unitPrice) : null,
+              reservePrice: item.reservePrice
+                ? parseFloat(item.reservePrice)
+                : null,
+            };
+          });
+
+          console.log("Processed Items:", this.salvageItems);
         } else {
           this.salvageItems = [];
+          console.warn("Unexpected response structure:", response);
         }
+
         this.setPagination();
       } catch (error) {
         console.error("Error fetching company salvage items:", error);
@@ -1033,9 +1062,13 @@ export default {
         this.filteredSalvageItems.length / this.itemsPerPage
       );
       this.pageButtons = Array.from(
-        { length: totalPages },
+        { length: Math.max(1, totalPages) },
         (_, index) => index
       );
+
+      if (this.page >= totalPages && totalPages > 0) {
+        this.page = totalPages - 1;
+      }
     },
 
     changePage(page) {
@@ -1050,7 +1083,9 @@ export default {
       this.searchPartType = "";
       this.searchStatus = "";
       this.page = 0;
-      this.setPagination();
+      this.$nextTick(() => {
+        this.setPagination();
+      });
     },
 
     getConditionBadge(condition) {
@@ -1295,7 +1330,9 @@ export default {
             formData
           );
         } else {
-          response = await SalvageItemService.createSalvageItem(formData);
+          response = await SalvageItemService.createCompanySalvageItem(
+            formData
+          );
         }
 
         Swal.fire({
@@ -1585,5 +1622,142 @@ export default {
 }
 .bg-secondary {
   background-color: #6c757d;
+}
+
+/* Responsive Table Styles */
+@media (max-width: 1361px) {
+  table {
+    display: none;
+  }
+
+  .documented_table {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+  }
+
+  .mobile-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    margin-bottom: 10px;
+  }
+
+  .mobile-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .mobile-item-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid #eee;
+  }
+
+  .mobile-card-title {
+    flex: 1;
+  }
+
+  .mobile-card-title h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+  }
+
+  .mobile-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .mobile-card-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+
+  .mobile-card-row span:first-child {
+    color: #666;
+    font-weight: 500;
+  }
+
+  .mobile-card-row span:last-child {
+    color: #333;
+  }
+
+  .mobile-card-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background-color: #f3f6f6;
+    border: none;
+    color: #6259ca;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-action:hover {
+    background-color: #6259ca;
+    color: white;
+  }
+
+  .btn-action.danger {
+    color: #dc3545;
+  }
+
+  .btn-action.danger:hover {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .btn-action.info {
+    color: #17a2b8;
+  }
+
+  .btn-action.info:hover {
+    background-color: #17a2b8;
+    color: white;
+  }
+
+  .btn-action.success {
+    color: #28a745;
+  }
+
+  .btn-action.success:hover {
+    background-color: #28a745;
+    color: white;
+  }
+}
+
+/* Make the search/filter controls stack on small screens */
+@media (max-width: 768px) {
+  #wrap-func-module {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wrapped-children {
+    width: 100%;
+  }
+
+  .btn {
+    width: 100%;
+  }
 }
 </style>

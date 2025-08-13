@@ -99,7 +99,7 @@ export default {
   justify-content: flex-start;
   flex-direction: column;
   align-items: flex-start;
-  width: 80%;
+  width: 83%;
 }
 
 .content-wrapper {
@@ -134,7 +134,7 @@ export default {
   justify-content: flex-start;
   flex-direction: column;
   align-items: flex-start;
-  width: 80%;
+  width: 83%;
 }
 
 .content-wrapper {
