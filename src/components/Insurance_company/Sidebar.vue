@@ -21,43 +21,16 @@
         <span class="link-name"> Dashboard </span>
       </router-link>
 
-      <!-- Loss Accessor route -->
 
-      <!-- Loop through dynamic modules from the database -->
       <router-link
-        v-for="module in modules"
-        :key="module.id"
-        :to="generatePath(module.module_name)"
-        :class="{
-          active: isActive(generatePath(module.module_name)),
-          disabled: !module.isActive, // Apply 'disabled' class if module is inactive
-        }"
+        to="/insurance_company/dashboard/claim-management"
         class="nav-link"
-        :exact-active-class="'active'"
-        :disabled="!module.isActive"
+        exact-active-class="active"
       >
-        <div
-          :class="[
-            'icon-container',
-            {
-              'active-icon': isActive(generatePath(module.module_name)),
-              'disabled-icon': !module.isActive,
-            },
-          ]"
-        >
-          <i :class="getIcon(module.module_name)" class="align-middle"></i>
+        <div class="icon-container">
+          <i class="ri-briefcase-line align-middle"></i>
         </div>
-        <span
-          :class="[
-            'link-name',
-            {
-              'active-text': isActive(generatePath(module.module_name)),
-              'disabled-text': !module.isActive,
-            },
-          ]"
-        >
-          {{ module.module_name }}
-        </span>
+        <span class="link-name"> Claim Management </span>
       </router-link>
 
       <router-link
