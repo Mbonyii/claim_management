@@ -391,6 +391,18 @@ const router = createRouter({
             },
           ],
         },
+
+        {
+          path: "dashboard/purchases",
+          component: ProtectedBuyer,
+          children: [
+            {
+              path: "",
+              name: "BuyerPurchases",
+              component: () => import("@/views/Buyer/Purchases.vue"),
+            },
+          ],
+        },
       ],
     },
 

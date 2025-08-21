@@ -1,38 +1,29 @@
 <template>
-<div class="sidebar">
+  <div class="sidebar">
     <!-- Logo -->
     <div class="logo">
-      <p class="title_logo">
-        Buyer Portal
-      </p>
+      <p class="title_logo">Buyer Portal</p>
     </div>
     <div class="separator"></div>
     <nav>
       <!-- Home route (external link) -->
-      <a 
-        href="/open-to-bid" 
-        class="nav-link home-link"
-      >
+      <a href="/open-to-bid" class="nav-link home-link">
         <div class="icon-container">
           <i class="ri-home-2-line align-middle"></i>
         </div>
-        <span class="link-name">
-          Open Bids
-        </span>
+        <span class="link-name"> Open Bids </span>
       </a>
 
       <!-- Dashboard route -->
-      <router-link 
-        to="/buyer/dashboard" 
-        class="nav-link" 
+      <router-link
+        to="/buyer/dashboard"
+        class="nav-link"
         exact-active-class="active"
       >
         <div class="icon-container">
           <i class="ri-home-4-line align-middle"></i>
         </div>
-        <span class="link-name">
-          Dashboard
-        </span>
+        <span class="link-name"> Dashboard </span>
       </router-link>
 
       <!-- Purchases route -->
@@ -44,9 +35,18 @@
         <div class="icon-container">
           <i class="ri-shopping-bag-line align-middle"></i>
         </div>
-        <span class="link-name">
-          My Bids
-        </span>
+        <span class="link-name"> My Bids </span>
+      </router-link>
+
+      <router-link
+        to="/buyer/dashboard/purchases"
+        class="nav-link"
+        exact-active-class="active"
+      >
+        <div class="icon-container">
+          <i class="ri-coins-line align-middle"></i>
+        </div>
+        <span class="link-name"> My Purchases </span>
       </router-link>
     </nav>
   </div>
@@ -166,25 +166,25 @@ export default {
     padding-left: 8px;
     padding-right: 8px;
   }
-  
+
   .title_logo {
     font-size: 0; /* Hide text */
   }
-  
+
   .title_logo:after {
     content: "BP";
     font-size: 1rem;
   }
-  
+
   .link-name {
     display: none;
   }
-  
+
   .nav-link {
     justify-content: center;
     padding: 12px 0;
   }
-  
+
   .icon-container {
     margin: 0 auto;
   }
@@ -194,11 +194,11 @@ export default {
   .sidebar {
     width: 60px;
   }
-  
+
   .nav-link {
     padding: 10px 0;
   }
-  
+
   .icon-container {
     width: 28px;
     height: 28px;
