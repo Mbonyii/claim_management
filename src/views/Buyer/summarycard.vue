@@ -1,7 +1,6 @@
 <template>
   <div class="card-holder">
     <!-- Looping over the cards array -->
-
     <div v-for="(card, index) in cards" :key="index" class="card-animate">
       <router-link :to="card.link" class="nav-link" exact-active-class="active">
         <div class="card-body d-flex align-items-center">
@@ -16,6 +15,9 @@
             </p>
             <div class="d-flex align-items-center mb-3">
               <h4 class="mb-0">{{ card.value }}</h4>
+              <span v-if="card.trend" :class="'badge ms-2 ' + card.trendClass">
+                <i :class="card.trendIcon"></i> {{ card.trend }}
+              </span>
             </div>
             <p class="text-muted mb-0">
               {{ card.description }}
@@ -28,65 +30,124 @@
 </template>
 
 <script>
-// import { QuotationService } from "../../../services/LossAccessor/quotation";
+import { BuyerStatsService } from "../../services/Buyer/buyerStatsService";
 
 export default {
+  name: 'BuyerSummaryCard',
   data() {
     return {
       cards: [],
+      loading: false,
+      error: null
     };
   },
   methods: {
     async fetchCounts() {
       try {
+        this.loading = true;
+        const stats = await BuyerStatsService.getOverview();
         
-
-        // Populate the cards array with the fetched data
         this.cards = [
           {
-            title: "Total Assigned Tasks",
-            value: 11,
-            description: "Number of all tasks assigned by insurance company",
-            icon: "ri-stack-line text-primary",
+            title: "Total Bids",
+            value: stats.totalBids || 0,
+            description: "All bids you've placed",
+            icon: "ri-auction-line text-primary",
             iconBg: "bg-primary-subtle text-primary",
-            link: "/LossAccessor/dashboard/quotations", // Link for Total Assigned Tasks
+            link: "/buyer/dashboard/bids",
+            trend: "+8%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
           },
           {
-            title: "Pending Tasks",
-            value: 22,
-            description:
-              "Tasks (quotation) you assigned to you by Insurance company waiting to be worked on",
-            icon: "ri-time-line text-danger",
-            iconBg: "bg-danger-subtle text-danger",
-            link: "/LossAccessor/dashboard/quotations?status=pending", // Link for Pending Tasks
-          },
-          {
-            title: "Completed Tasks",
-            value: 33,
-            description:
-              "Tasks (quotation) you submitted and has been marked completed by Insurance company",
-            icon: "ri-briefcase-2-line text-warning",
+            title: "Active Bids",
+            value: stats.activeBids || 0,
+            description: "Bids awaiting response",
+            icon: "ri-time-line text-warning",
             iconBg: "bg-warning-subtle text-warning",
-            link: "/LossAccessor/dashboard/quotations?status=completed", // Link for Completed Tasks
+            link: "/buyer/dashboard/bids",
+            trend: "+3%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
           },
           {
-            title: "Submited Tasks",
-            value: 44,
-            description:
-              "Tasks (quotation) you submitted and under review by the Insurance company waiting for approval",
-            icon: "ri-save-line text-primary",
-            iconBg: "bg-info-subtle text-info",
-            link: "/LossAccessor/dashboard/quotations?status=submitted", // Link for Pending Tasks
+            title: "Successful Bids",
+            value: stats.wonBids || 0,
+            description: "Bids you've won",
+            icon: "ri-checkbox-circle-line text-success",
+            iconBg: "bg-success-subtle text-success",
+            link: "/buyer/dashboard/bids",
+            trend: "+15%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
           },
+          {
+            title: "Total Purchases",
+            value: stats.totalPurchases || 0,
+            description: "Items you've purchased",
+            icon: "ri-shopping-cart-line text-info",
+            iconBg: "bg-info-subtle text-info",
+            link: "/buyer/dashboard/bids",
+            trend: "+12%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
+          }
         ];
       } catch (error) {
-        console.error("Error fetching counts:", error);
+        console.error("Error fetching buyer counts:", error);
+        this.error = "Failed to load dashboard data";
+        
+        // Fallback cards with placeholder data
+        this.cards = this.getFallbackCards();
+      } finally {
+        this.loading = false;
       }
     },
+
+    getFallbackCards() {
+      return [
+        {
+          title: "Total Bids",
+          value: "0",
+          description: "All bids you've placed",
+          icon: "ri-auction-line text-primary",
+          iconBg: "bg-primary-subtle text-primary",
+          link: "/buyer/dashboard/bids"
+        },
+        {
+          title: "Active Bids",
+          value: "0",
+          description: "Bids awaiting response",
+          icon: "ri-time-line text-warning",
+          iconBg: "bg-warning-subtle text-warning",
+          link: "/buyer/dashboard/bids"
+        },
+        {
+          title: "Successful Bids",
+          value: "0",
+          description: "Bids you've won",
+          icon: "ri-checkbox-circle-line text-success",
+          iconBg: "bg-success-subtle text-success",
+          link: "/buyer/dashboard/bids"
+        }
+      ];
+    },
+
+    formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
   },
   mounted() {
-    this.fetchCounts(); // Fetch data when component is mounted
-  },
+    this.fetchCounts();
+    
+    // Refresh data every 2 minutes
+    setInterval(this.fetchCounts, 2 * 60 * 1000);
+  }
 };
 </script>
 
@@ -99,12 +160,11 @@ export default {
   gap: 10px;
   padding: 10px 0px;
   width: 100%;
-  /* border: 1px solid; */
 }
+
 .card-animate {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   background-color: rgb(250, 250, 250);
-
   flex: 1 1 400px;
   border: 1px solid rgb(225, 225, 225);
   border-radius: 6px;
@@ -123,24 +183,14 @@ export default {
   width: 48px;
 }
 
-.row {
-  /* display: flex; */
-  flex-wrap: wrap;
-  gap: 1rem; /* Adjust the gap between cards */
-}
-
-.col-md-6,
-.col-lg-3 {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1rem;
-}
-
 .card-body {
-  /* display: flex; */
   width: 100%;
   padding: 20px;
-  /* border:2px solid red; */
+}
+
+.badge {
+  font-size: 0.75em;
+  padding: 0.25em 0.5em;
 }
 
 @media (max-width: 670px) {

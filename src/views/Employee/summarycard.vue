@@ -1,7 +1,6 @@
 <template>
   <div class="card-holder">
     <!-- Looping over the cards array -->
-
     <div v-for="(card, index) in cards" :key="index" class="card-animate">
       <router-link :to="card.link" class="nav-link" exact-active-class="active">
         <div class="card-body d-flex align-items-center">
@@ -16,6 +15,9 @@
             </p>
             <div class="d-flex align-items-center mb-3">
               <h4 class="mb-0">{{ card.value }}</h4>
+              <span v-if="card.trend" :class="'badge ms-2 ' + card.trendClass">
+                <i :class="card.trendIcon"></i> {{ card.trend }}
+              </span>
             </div>
             <p class="text-muted mb-0">
               {{ card.description }}
@@ -28,68 +30,136 @@
 </template>
 
 <script>
-// import { QuotationService } from "../../../services/LossAccessor/quotation";
+import { EmployeeStatsService } from "../../services/Employee/employeeStatsService";
 
 export default {
   data() {
     return {
       cards: [],
+      loading: false,
+      error: null
     };
   },
   methods: {
     async fetchCounts() {
       try {
+        this.loading = true;
+        const stats = await EmployeeStatsService.getSalvageSummary();
         
-
-        // Populate the cards array with the fetched data
         this.cards = [
           {
-            title: "Total Assigned Tasks",
-            value: 11,
-            description: "Number of all tasks assigned by insurance company",
+            title: "My Submitted Items",
+            value: stats.submittedItems || 0,
+            description: "Total salvage items I've submitted",
             icon: "ri-stack-line text-primary",
             iconBg: "bg-primary-subtle text-primary",
-            link: "/LossAccessor/dashboard/quotations", // Link for Total Assigned Tasks
+            link: "/employee/dashboard/review-salvages",
+            trend: "+8%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
           },
           {
-            title: "Pending Tasks",
-            value: 22,
-            description:
-              "Tasks (quotation) you assigned to you by Insurance company waiting to be worked on",
-            icon: "ri-time-line text-danger",
+            title: "My Open Bids",
+            value: stats.submittedOpenBidItems || 0,
+            description: "My items currently open for bidding",
+            icon: "ri-auction-line text-danger",
             iconBg: "bg-danger-subtle text-danger",
-            link: "/LossAccessor/dashboard/quotations?status=pending", // Link for Pending Tasks
+            link: "/employee/dashboard/review-salvages",
+            trend: "+3%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
           },
           {
-            title: "Completed Tasks",
-            value: 33,
-            description:
-              "Tasks (quotation) you submitted and has been marked completed by Insurance company",
-            icon: "ri-briefcase-2-line text-warning",
+            title: "My Sales This Month",
+            value: stats.employeeSalesThisMonth || 0,
+            description: "Items I've sold this month",
+            icon: "ri-money-dollar-circle-line text-success",
+            iconBg: "bg-success-subtle text-success",
+            link: "/employee/dashboard/review-salvages",
+            trend: "+15%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
+          },
+          {
+            title: "Bids to Process",
+            value: stats.pendingBidsProcessed || 0,
+            description: "Bids awaiting my review",
+            icon: "ri-time-line text-warning",
             iconBg: "bg-warning-subtle text-warning",
-            link: "/LossAccessor/dashboard/quotations?status=completed", // Link for Completed Tasks
+            link: "/employee/dashboard/review-salvages",
+            trend: "+5%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
           },
           {
-            title: "Submited Tasks",
-            value: 44,
-            description:
-              "Tasks (quotation) you submitted and under review by the Insurance company waiting for approval",
-            icon: "ri-save-line text-primary",
-            iconBg: "bg-info-subtle text-info",
-            link: "/LossAccessor/dashboard/quotations?status=submitted", // Link for Pending Tasks
-          },
+            title: "My Sold Items",
+            value: stats.submittedSoldItems || 0,
+            description: "My submitted items that have been sold",
+            icon: "ri-checkbox-circle-line text-secondary",
+            iconBg: "bg-secondary-subtle text-secondary",
+            link: "/employee/dashboard/review-salvages",
+            trend: "+10%",
+            trendClass: "bg-success",
+            trendIcon: "ri-arrow-up-line"
+          }
         ];
       } catch (error) {
-        console.error("Error fetching counts:", error);
+        console.error("Error fetching employee counts:", error);
+        this.error = "Failed to load dashboard data";
+        
+        // Fallback cards with placeholder data
+        this.cards = this.getFallbackCards();
+      } finally {
+        this.loading = false;
       }
     },
+
+    getFallbackCards() {
+      return [
+        {
+          title: "My Submitted Items",
+          value: "0",
+          description: "Total salvage items I've submitted",
+          icon: "ri-stack-line text-primary",
+          iconBg: "bg-primary-subtle text-primary",
+          link: "/employee/dashboard/review-salvages"
+        },
+        {
+          title: "My Open Bids",
+          value: "0",
+          description: "My items currently open for bidding",
+          icon: "ri-auction-line text-danger",
+          iconBg: "bg-danger-subtle text-danger",
+          link: "/employee/dashboard/review-salvages"
+        },
+        {
+          title: "My Sales This Month",
+          value: "0",
+          description: "Items I've sold this month",
+          icon: "ri-money-dollar-circle-line text-success",
+          iconBg: "bg-success-subtle text-success",
+          link: "/employee/dashboard/review-salvages"
+        },
+      ];
+    },
+
+    formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
   },
   mounted() {
-    this.fetchCounts(); // Fetch data when component is mounted
-  },
+    this.fetchCounts();
+    
+    // Refresh data every 2 minutes
+    setInterval(this.fetchCounts, 2 * 60 * 1000);
+  }
 };
 </script>
-
 <style scoped>
 .card-holder {
   display: flex;
@@ -99,12 +169,11 @@ export default {
   gap: 10px;
   padding: 10px 0px;
   width: 100%;
-  /* border: 1px solid; */
 }
+
 .card-animate {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   background-color: rgb(250, 250, 250);
-
   flex: 1 1 400px;
   border: 1px solid rgb(225, 225, 225);
   border-radius: 6px;
@@ -123,24 +192,14 @@ export default {
   width: 48px;
 }
 
-.row {
-  /* display: flex; */
-  flex-wrap: wrap;
-  gap: 1rem; /* Adjust the gap between cards */
-}
-
-.col-md-6,
-.col-lg-3 {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1rem;
-}
-
 .card-body {
-  /* display: flex; */
   width: 100%;
   padding: 20px;
-  /* border:2px solid red; */
+}
+
+.badge {
+  font-size: 0.75em;
+  padding: 0.25em 0.5em;
 }
 
 @media (max-width: 670px) {

@@ -11,7 +11,7 @@
         <div class="nav-links">
           <template v-if="!isBuyerLoggedIn">
             <router-link to="/buyer" class="nav-link">Login</router-link>
-            <router-link to="/buyer/register" class="nav-link btn-primary">
+            <router-link to="/buyer/register" class="nav-link btn-primary" style="color: white;">
               Register
             </router-link>
           </template>
@@ -19,7 +19,7 @@
             <router-link to="/open-to-bid" class="nav-link">
               Open Bids
             </router-link>
-            <router-link to="/buyer/dashboard" class="nav-link">
+            <router-link to="/buyer/dashboard" class="nav-link" style="color: white;">
               Dashboard
             </router-link>
             <button @click="handleLogout" class="nav-link btn-primary">
@@ -39,10 +39,7 @@
             Your gateway to seamless sulvage purchasing experiences
           </p>
           <div class="cta-buttons">
-            <router-link to="/buyer/register" class="btn btn-primary"
-              >Get Started</router-link
-            >
-            <router-link to="/open-to-bid" class="btn btn-outline"
+            <router-link to="/open-to-bid" class="btn btn-primary"
               >See More</router-link
             >
           </div>
