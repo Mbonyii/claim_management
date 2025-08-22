@@ -219,6 +219,12 @@ const router = createRouter({
               component: () =>
                 import("@/views/insurance_company/SalvageBids.vue"),
             },
+            {
+              path: "/insurance_company/dashboard/salvages/purchases",
+              name: "review-Company-purchases",
+              component: () =>
+                import("@/views/insurance_company/Purchases.vue"),
+            },
           ],
         },
       ],

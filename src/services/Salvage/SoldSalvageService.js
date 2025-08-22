@@ -22,31 +22,37 @@ export const SoldSalvageService = {
   // Get all sales records (Employee, Company, Admin - with different access levels)
   async getAllSalesRecords(page = 1, limit = 10, filters = {}) {
     try {
-      const response = await axios.get(`${API_URL}/api/sold-salvage/employee/sales`, {
-        params: {
-          page,
-          limit,
-          ...filters,
-        },
-        withCredentials: true,
-      });
+      const response = await axios.get(
+        `${API_URL}/api/sold-salvage/employee/sales`,
+        {
+          params: {
+            page,
+            limit,
+            ...filters,
+          },
+          withCredentials: true,
+        }
+      );
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch sales records");
     }
   },
 
-  // Get sales records for company (Company only)
+  // Get sales records for company (Company only) - NEW METHOD
   async getCompanySales(page = 1, limit = 10, filters = {}) {
     try {
-      const response = await axios.get(`${API_URL}/api/sold-salvage/company/sales`, {
-        params: {
-          page,
-          limit,
-          ...filters,
-        },
-        withCredentials: true,
-      });
+      const response = await axios.get(
+        `${API_URL}/api/sold-salvage/company/my-sales`,
+        {
+          params: {
+            page,
+            limit,
+            ...filters,
+          },
+          withCredentials: true,
+        }
+      );
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch company sales records");
@@ -73,9 +79,12 @@ export const SoldSalvageService = {
   // Get single sale record (Employee only)
   async getSaleRecord(id) {
     try {
-      const response = await axios.get(`${API_URL}/api/sold-salvage/employee/${id}`, {
-        withCredentials: true,
-      });
+      const response = await axios.get(
+        `${API_URL}/api/sold-salvage/employee/${id}`,
+        {
+          withCredentials: true,
+        }
+      );
       return response.data;
     } catch (error) {
       this.handleError(error, "Failed to fetch sale record");

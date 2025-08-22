@@ -76,6 +76,17 @@
         </div>
         <span class="link-name"> Bids </span>
       </router-link>
+
+      <router-link
+        to="/insurance_company/dashboard/salvages/purchases"
+        class="nav-link"
+        exact-active-class="active"
+      >
+        <div class="icon-container">
+          <i class="ri-coins-line align-middle"></i>
+        </div>
+        <span class="link-name"> Salvage Sales </span>
+      </router-link>
     </nav>
   </div>
 </template>
