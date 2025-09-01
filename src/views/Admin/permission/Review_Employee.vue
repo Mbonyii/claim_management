@@ -3,7 +3,7 @@
     <!-- Header Section -->
     <div class="header">
       <h1 class="title">Employee Management</h1>
-      <p class="subtitle">Manage your company employees</p>
+      <p class="subtitle">Manage all companies employees</p>
     </div>
 
     <!-- Main Content -->
@@ -29,13 +29,6 @@
             <i class="ri-close-line"></i> Clear
           </button>
         </div>
-        <button
-          @click="showModal('add')"
-          class="btn btn-primary add-btn"
-          :disabled="isFormDisabled"
-        >
-          <i class="ri-add-line"></i> Add New Employee
-        </button>
       </div>
 
       <!-- Desktop Table View -->
@@ -75,10 +68,8 @@
                     v-for="role in employee.roles"
                     :key="role"
                     class="role-badge"
-                    :class="getRoleClass(role)"
                   >
-                    <i :class="getRoleIcon(role)"></i>
-                    {{ formatRoleName(role) }}
+                    {{ formatRole(role) }}
                   </span>
                 </div>
               </td>
@@ -156,10 +147,8 @@
                   v-for="role in employee.roles"
                   :key="role"
                   class="role-badge"
-                  :class="getRoleClass(role)"
                 >
-                  <i :class="getRoleIcon(role)"></i>
-                  {{ formatRoleName(role) }}
+                  {{ formatRole(role) }}
                 </span>
               </div>
             </div>
@@ -354,12 +343,13 @@
                 </div>
                 <div v-if="!isEditing" class="form-group">
                   <label>Roles</label>
-                  <div
-                    v-for="role in availableRoles"
-                    :key="role.value"
-                    class="role-item"
-                  >
-                    <div class="form-check">
+                  <div class="roles-checkbox-container">
+                    <div
+                      v-for="role in availableRoles"
+                      :key="role.value"
+                      class="role-checkbox-item"
+                      :data-role="role.value"
+                    >
                       <input
                         type="checkbox"
                         :id="`role-${role.value}`"
@@ -370,8 +360,11 @@
                       <label
                         :for="`role-${role.value}`"
                         class="form-check-label"
-                        :class="getRoleClass(role.value)"
                       >
+                        <span class="custom-checkbox">
+                          <i class="ri-check-line"></i>
+                        </span>
+                        <i :class="getRoleIcon(role.value)"></i>
                         {{ role.label }}
                       </label>
                     </div>
@@ -456,28 +449,30 @@
             ></button>
           </div>
           <div class="modal-body">
-            <div class="role-list">
+            <div class="roles-checkbox-container">
               <div
                 v-for="role in availableRoles"
                 :key="role.value"
-                class="role-item"
+                class="role-checkbox-item"
+                :data-role="role.value"
               >
-                <div class="form-check">
-                  <input
-                    type="checkbox"
-                    :id="`role-${role.value}`"
-                    v-model="selectedRoles"
-                    :value="role.value"
-                    class="form-check-input"
-                  />
-                  <label
-                    :for="`role-${role.value}`"
-                    class="form-check-label"
-                    :class="getRoleClass(role.value)"
-                  >
-                    {{ role.label }}
-                  </label>
-                </div>
+                <input
+                  type="checkbox"
+                  :id="`role-modal-${role.value}`"
+                  v-model="selectedRoles"
+                  :value="role.value"
+                  class="form-check-input"
+                />
+                <label
+                  :for="`role-modal-${role.value}`"
+                  class="form-check-label"
+                >
+                  <span class="custom-checkbox">
+                    <i class="ri-check-line"></i>
+                  </span>
+                  <i :class="getRoleIcon(role.value)"></i>
+                  {{ role.label }}
+                </label>
               </div>
             </div>
           </div>
@@ -539,9 +534,9 @@ export default {
       selectedEmployee: null,
       selectedRoles: [],
       availableRoles: [
-        { value: "employee", label: "Employee" },
         { value: "manager", label: "Manager" },
         { value: "salesRepresentative", label: "Sales Representative" },
+        { value: "employee", label: "Employee" },
       ],
       pagination: {
         currentPage: 1,
@@ -591,6 +586,19 @@ export default {
   },
 
   methods: {
+    formatRole(role) {
+      switch (role) {
+        case "employee":
+          return "Employee";
+        case "salesRepresentative":
+          return "Sales Rep";
+        case "manager":
+          return "Manager";
+        default:
+          return role;
+      }
+    },
+
     async fetchCompanies() {
       try {
         const response = await CompanyService.fetchCompany();
@@ -602,7 +610,7 @@ export default {
         );
       }
     },
-    // Employee CRUD Operations
+
     async fetchEmployeesAdmin() {
       try {
         this.isFormDisabled = true;
@@ -612,12 +620,37 @@ export default {
           this.searchQuery
         );
 
-        this.employees = response.employees.map((employee) => ({
-          ...employee,
-          roles: Array.isArray(employee.roles)
-            ? employee.roles
-            : employee.roles.split(","),
-        }));
+        this.employees = response.employees.map((employee) => {
+          // Parse roles from JSON string to array
+          let rolesArray;
+          try {
+            if (Array.isArray(employee.roles)) {
+              rolesArray = employee.roles;
+            } else if (typeof employee.roles === "string") {
+              // Check if it's a JSON string
+              if (
+                employee.roles.startsWith("[") &&
+                employee.roles.endsWith("]")
+              ) {
+                rolesArray = JSON.parse(employee.roles);
+              } else {
+                // If it's a comma-separated string
+                rolesArray = employee.roles.split(",").map((r) => r.trim());
+              }
+            } else {
+              rolesArray = ["employee"];
+            }
+          } catch (e) {
+            console.error("Error parsing roles:", e);
+            rolesArray = ["employee"];
+          }
+
+          return {
+            ...employee,
+            roles: rolesArray,
+          };
+        });
+
         this.pagination = {
           currentPage: response.pagination?.currentPage || 1,
           itemsPerPage: response.pagination?.perPage || 10,
@@ -660,8 +693,6 @@ export default {
         if (this.formData.employeeImage instanceof File) {
           formData.append("employeeImage", this.formData.employeeImage);
         }
-        //  else if (!this.isEditing && !this.formData.employeeImage) {
-        // }
 
         if (this.isEditing) {
           if (!(this.formData.employeeImage instanceof File)) {
@@ -716,9 +747,10 @@ export default {
       }
     },
 
-    // Role Management
     async showRoleModal(employee) {
       this.selectedEmployee = employee;
+
+      // Use the already parsed roles array
       this.selectedRoles = [...employee.roles];
 
       this.$nextTick(() => {
@@ -732,14 +764,18 @@ export default {
     async saveRoles() {
       this.isSavingRoles = true;
       try {
+        // Use the original role values without normalization
+        const currentRoles = this.selectedEmployee.roles;
+        const newRoles = this.selectedRoles;
+
         // Roles to remove = previously had but not in new selection
-        const rolesToRemove = this.selectedEmployee.roles.filter(
-          (role) => !this.selectedRoles.includes(role)
+        const rolesToRemove = currentRoles.filter(
+          (role) => !newRoles.includes(role)
         );
 
         // Roles to add = in new selection but didn't have before
-        const rolesToAdd = this.selectedRoles.filter(
-          (role) => !this.selectedEmployee.roles.includes(role)
+        const rolesToAdd = newRoles.filter(
+          (role) => !currentRoles.includes(role)
         );
 
         // Execute changes
@@ -964,23 +1000,18 @@ export default {
       return phone.replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3");
     },
 
-    formatRoleName(role) {
-      const roleMap = {
-        admin: "Admin",
-        manager: "Manager",
-        sales: "Sales",
-        employee: "Employee",
-      };
-      return roleMap[role] || role;
-    },
+    getRoleIcon(role) {
+      const cleanRole = role.trim().toLowerCase();
 
-    getRoleClass(role) {
-      return {
-        "role-admin": role === "admin",
-        "role-manager": role === "manager",
-        "role-sales": role === "sales",
-        "role-employee": role === "employee",
+      const icons = {
+        admin: "ri-shield-star-line",
+        manager: "ri-user-star-line",
+        sales: "ri-store-2-line",
+        salesrepresentative: "ri-store-2-line",
+        employee: "ri-user-line",
       };
+
+      return icons[cleanRole] || "ri-user-line";
     },
 
     // Pagination
@@ -1018,46 +1049,6 @@ export default {
         showConfirmButton: false,
         timer: 3000,
       });
-    },
-
-    getRoleIcon(role) {
-      const cleanRole = role.trim().toLowerCase();
-
-      const icons = {
-        admin: "ri-shield-star-line",
-        manager: "ri-user-star-line",
-        sales: "ri-store-2-line",
-        salesrepresentative: "ri-store-2-line",
-        employee: "ri-user-line",
-      };
-
-      return icons[cleanRole] || "ri-user-line";
-    },
-
-    getRoleClass(role) {
-      const cleanRole = role.trim().toLowerCase();
-
-      return {
-        "role-badge-admin": cleanRole === "admin",
-        "role-badge-manager": cleanRole === "manager",
-        "role-badge-sales":
-          cleanRole === "sales" || cleanRole === "salesrepresentative",
-        "role-badge-employee": cleanRole === "employee",
-      };
-    },
-
-    formatRoleName(role) {
-      const cleanRole = role.trim().toLowerCase();
-
-      const roleNames = {
-        admin: "Admin",
-        manager: "Manager",
-        sales: "Sales",
-        salesrepresentative: "Sales Rep",
-        employee: "Employee",
-      };
-
-      return roleNames[cleanRole] || role;
     },
   },
   mounted() {
@@ -1618,7 +1609,7 @@ export default {
   border-color: #2dce89;
 }
 
-.role-checkbox-item[data-role="salesRepresentative"]
+.role-checkbox-item[data-role="sales"]
   input[type="checkbox"]:checked
   + .form-check-label
   .custom-checkbox {
@@ -1634,51 +1625,6 @@ export default {
   border-color: #6259ca;
 }
 
-/* Role icons */
-.role-checkbox-item[data-role="admin"] .form-check-label::before {
-  content: "\EB51";
-  font-family: "remixicon";
-  color: #f46a6a;
-}
-
-.role-checkbox-item[data-role="manager"] .form-check-label::before {
-  content: "\F0D0";
-  font-family: "remixicon";
-  color: #2dce89;
-}
-
-.role-checkbox-item[data-role="salesRepresentative"] .form-check-label::before {
-  content: "\F045";
-  font-family: "remixicon";
-  color: #fcb92c;
-}
-
-.role-checkbox-item[data-role="employee"] .form-check-label::before {
-  content: "\F002";
-  font-family: "remixicon";
-  color: #6259ca;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .roles-checkbox-container {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .roles-checkbox-container {
-    grid-template-columns: 1fr;
-  }
-}
-.role-checkbox-item
-  input[type="checkbox"]:checked
-  + .form-check-label
-  .custom-checkbox {
-  background-color: #6259ca;
-  border-color: #6259ca;
-}
-
 .role-checkbox-item
   input[type="checkbox"]:checked
   + .form-check-label
@@ -1687,23 +1633,6 @@ export default {
   opacity: 1;
 }
 
-.form-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.form-check-input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-}
-
-.form-check-label {
-  font-size: 14px;
-  color: #4a4a4a;
-  cursor: pointer;
-}
 .form-select:focus {
   outline: none;
   border-color: #6259ca;
@@ -1732,6 +1661,55 @@ export default {
   font-size: 12px;
   color: #7d879c;
   margin: 0;
+}
+
+/* Roles styling */
+.roles-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Role-specific colors */
+.role-badge-admin {
+  background-color: rgba(244, 106, 106, 0.1);
+  color: #f46a6a;
+  border: 1px solid rgba(244, 106, 106, 0.3);
+}
+
+.role-badge-manager {
+  background-color: rgba(45, 206, 137, 0.1);
+  color: #2dce89;
+  border: 1px solid rgba(45, 206, 137, 0.3);
+}
+
+.role-badge-sales {
+  background-color: rgba(252, 185, 44, 0.1);
+  color: #fcb92c;
+  border: 1px solid rgba(252, 185, 44, 0.3);
+}
+
+.role-badge-employee {
+  background-color: rgba(98, 89, 202, 0.1);
+  color: #6259ca;
+  border: 1px solid rgba(98, 89, 202, 0.3);
+}
+
+/* Role icons */
+.role-badge i {
+  font-size: 14px;
 }
 
 /* Responsive Adjustments */
@@ -1786,67 +1764,7 @@ export default {
     flex-direction: column;
     align-items: center;
   }
-}
 
-@media (max-width: 576px) {
-  .page-container {
-    padding: 16px;
-  }
-
-  .modal-dialog {
-    margin: 16px;
-  }
-}
-
-/* Roles styling */
-.roles-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.role-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* Role-specific colors */
-.role-badge-admin {
-  background-color: rgba(244, 106, 106, 0.1);
-  color: #f46a6a;
-  border: 1px solid rgba(244, 106, 106, 0.3);
-}
-
-.role-badge-manager {
-  background-color: rgba(45, 206, 137, 0.1);
-  color: #2dce89;
-  border: 1px solid rgba(45, 206, 137, 0.3);
-}
-
-.role-badge-sales {
-  background-color: rgba(252, 185, 44, 0.1);
-  color: #fcb92c;
-  border: 1px solid rgba(252, 185, 44, 0.3);
-}
-
-.role-badge-employee {
-  background-color: rgba(98, 89, 202, 0.1);
-  color: #6259ca;
-  border: 1px solid rgba(98, 89, 202, 0.3);
-}
-
-/* Role icons */
-.role-badge i {
-  font-size: 14px;
-}
-@media (max-width: 768px) {
   .roles-container {
     gap: 4px;
   }
@@ -1859,5 +1777,34 @@ export default {
   .role-badge i {
     font-size: 12px;
   }
+}
+
+@media (max-width: 576px) {
+  .page-container {
+    padding: 16px;
+  }
+
+  .modal-dialog {
+    margin: 16px;
+  }
+
+  .roles-checkbox-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.role-checkbox-item[data-role="salesRepresentative"]
+  input[type="checkbox"]:checked
+  + .form-check-label
+  .custom-checkbox {
+  background-color: #fcb92c;
+  border-color: #fcb92c;
+}
+
+
+.role-badge-salesRepresentative {
+  background-color: rgba(252, 185, 44, 0.1);
+  color: #fcb92c;
+  border: 1px solid rgba(252, 185, 44, 0.3);
 }
 </style>

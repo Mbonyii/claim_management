@@ -589,13 +589,16 @@
               </div>
 
               <!-- Submit Button -->
-              <!-- Submit Button -->
               <button
                 type="submit"
                 class="btn btn-primary"
-                :disabled="!isFormValid || isFormDisabled"
+                :disabled="!isFormValid || isFormDisabled || isLoading"
               >
-                Save Quotation
+                <span
+                  v-if="isLoading"
+                  class="spinner-border spinner-border-sm me-2"
+                ></span>
+                {{ isLoading ? "Saving..." : "Save Quotation" }}
               </button>
             </form>
           </div>
@@ -616,6 +619,7 @@ export default {
     return {
       quotations: [],
       enableLossaccessor: true,
+      isLoading: false,
       formData: {
         claimNumber: "",
         customerName: "",
@@ -747,7 +751,6 @@ export default {
       try {
         const response = await QuotationService.fetchQuotations();
         let quotations = Array.isArray(response.data) ? response.data : [];
-        console.log("Quotations before filtering:", quotations); // Debugging log
 
         // Filter by status only if the status parameter is provided
         if (status === "completed") {
@@ -764,8 +767,6 @@ export default {
             (quotation) => quotation.complite_status === "PENDING"
           );
         }
-
-        console.log("Quotations after filtering:", quotations); // Debugging log
 
         // Sort by id in descending order
         this.quotations = quotations.sort((a, b) => b.id - a.id);
@@ -898,6 +899,8 @@ export default {
       this.addQuotation();
     },
     async addQuotation() {
+      this.isLoading = true; // Start loading
+
       try {
         this.formData.lossAccessorId =
           this.formData.lossAccessorIdWithJob ||
@@ -924,6 +927,8 @@ export default {
           text: error.message,
           footer: "Please enter a unique claim number",
         });
+      } finally {
+        this.isLoading = false;
       }
     },
     showModal(action, quotation = null) {
@@ -1208,5 +1213,15 @@ export default {
   cursor: not-allowed;
   background-color: #6c757d;
   border-color: #6c757d;
+}
+
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 </style>

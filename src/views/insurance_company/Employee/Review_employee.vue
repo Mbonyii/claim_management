@@ -373,7 +373,7 @@
                     style="flex: 1; padding-left: 10px"
                   >
                     <!-- Password (only shown when adding new employee) -->
-                    <div class="mb-3" v-if="!isUpdating">
+                    <!-- <div class="mb-3" v-if="!isUpdating">
                       <label for="password" class="form-label">Password</label>
                       <input
                         type="password"
@@ -383,7 +383,7 @@
                         placeholder="Enter password"
                         :disabled="isFormDisabled"
                       />
-                    </div>
+                    </div> -->
 
                     <!-- Phone Number -->
                     <div class="mb-3">

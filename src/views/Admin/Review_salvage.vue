@@ -2,12 +2,8 @@
   <div class="page">
     <!-- Title and Subtitle -->
     <div class="mb-4" style="margin-top: 20px">
-      <h1 style="font-size: 22px; margin-top: 20px">
-        All Salvage Inventory
-      </h1>
-      <p style="margin-bottom: 20px">
-        Manage all salvage parts inventory
-      </p>
+      <h1 style="font-size: 22px; margin-top: 20px">All Salvage Inventory</h1>
+      <p style="margin-bottom: 20px">Manage all salvage parts inventory</p>
     </div>
 
     <div class="table_body">
@@ -102,12 +98,12 @@
         </button>
 
         <!-- Add New Salvage Button -->
-        <button
+        <!-- <button
           @click="showModal('add')"
           class="btn btn-primary wrapped-children"
         >
           <i class="ri-add-line"></i> Add Salvage Item
-        </button>
+        </button> -->
       </div>
 
       <!-- Table -->
@@ -161,7 +157,7 @@
               >
               <span v-else class="badge bg-success">Available</span>
             </td>
-            <td>{{ item.Submitter.names || "N/A" }}</td>
+            <td>{{ item.Submitter?.names || "Company" }}</td>
             <td style="display: flex">
               <div
                 class="hstack gap-3 fs-15"
@@ -317,7 +313,7 @@
             </span>
           </h4>
           <h4>
-            Added By: <span>{{ item.addedBy || "N/A" }}</span>
+            Added By: <span>{{ item.Submitter?.names || "Company" }}</span>
           </h4>
           <h4 style="display: flex">
             Action:

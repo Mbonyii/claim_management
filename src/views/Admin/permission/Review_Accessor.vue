@@ -39,13 +39,13 @@
             <i class="ri-close-line"></i> Clear
           </button>
         </div>
-        <button
+        <!-- <button
           @click="showModal('add')"
           class="btn btn-primary add-btn"
           :disabled="isFormDisabled"
         >
           <i class="ri-add-line"></i> Add New Loss Accessor
-        </button>
+        </button> -->
       </div>
 
       <!-- Desktop Table View -->

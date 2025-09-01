@@ -101,9 +101,13 @@ export default {
     async logout() {
       try {
         await authService.logout();
+
+        this.$emit("user-logged-out");
+
+        this.$router.push("/lossAccessor");
       } catch (error) {
-        console.error('Logout failed:', error);
-        this.errorMessage = 'Logout failed. Please try again.';
+        console.error("Logout failed:", error);
+        this.errorMessage = "Logout failed. Please try again.";
       }
     },
   },

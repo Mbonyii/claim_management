@@ -213,7 +213,7 @@
                     >
                       <i class="ri-auction-line"></i>
                     </a>
-                    <a
+                    <!-- <a
                       href="javascript:void(0);"
                       @click="markAsSold(item)"
                       class="link-success"
@@ -227,7 +227,7 @@
                       "
                     >
                       <i class="ri-money-dollar-circle-line"></i>
-                    </a>
+                    </a> -->
                   </template>
 
                   <a

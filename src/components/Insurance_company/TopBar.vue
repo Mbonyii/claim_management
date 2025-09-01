@@ -1,21 +1,21 @@
 <template>
-  <header id="page-topbar" style="z-index: 2; ">
+  <header id="page-topbar" style="z-index: 2">
     <div class="layout-width">
       <div class="navbar-header">
         <div class="d-flex">
           <!-- Welcome message with fallback for user.username -->
-          <h1 style="font-size:20px; text-transform:capitalize">
-            Welcome Back {{ user?.companyName || 'Guest' }}
+          <h1 style="font-size: 20px; text-transform: capitalize">
+            Welcome Back {{ user?.companyName || "Guest" }}
           </h1>
-       
         </div>
 
         <div class="d-flex align-items-center">
           <div class="clock">
-      <i class="mdi mdi-clock-outline fs-24 me-2"></i> <!-- Clock icon -->
-      <p>{{ currentHour }} : {{ currentMinute }} : {{ currentSecond }}</p>
-    </div>
-          <div class="dropdown ms-sm-3 header-item topbar-user" >
+            <i class="mdi mdi-clock-outline fs-24 me-2"></i>
+            <!-- Clock icon -->
+            <p>{{ currentHour }} : {{ currentMinute }} : {{ currentSecond }}</p>
+          </div>
+          <div class="dropdown ms-sm-3 header-item topbar-user">
             <button
               type="button"
               class="btn"
@@ -26,8 +26,8 @@
             >
               <span class="d-flex align-items-center">
                 <!-- Check if user profile image exists, else show default image -->
-                 <!-- Profile Image -->
-                 <img
+                <!-- Profile Image -->
+                <img
                   v-if="user && user.profileImage"
                   class="rounded-circle header-profile-user"
                   :src="profileImageUrl"
@@ -40,38 +40,45 @@
                   alt="Default Avatar"
                 />
                 <span class="text-start ms-xl-2">
-                  <span class="d-none d-xl-inline-block ms-1 fw-semibold user-name-text">
-                    {{ user?.username || 'Insurance Company' }}
+                  <span
+                    class="d-none d-xl-inline-block ms-1 fw-semibold user-name-text"
+                  >
+                    {{ user?.username || "Insurance Company" }}
                   </span>
                   <span class="d-none d-xl-block ms-1 fs-13 user-name-sub-text">
-                    {{ user?.email || '' }}
+                    {{ user?.email || "" }}
                   </span>
                 </span>
               </span>
             </button>
-            <div class="dropdown-menu dropdown-menu-end" style="z-index:12px" >
+            <div class="dropdown-menu dropdown-menu-end" style="z-index: 12px">
               <!-- Welcome message in dropdown with fallback -->
               <h6 class="dropdown-header">
-                Welcome {{ user?.companyName || 'Guest' }}!
+                Welcome {{ user?.companyName || "Guest" }}!
               </h6>
-            
 
               <!-- Logout button -->
               <button class="dropdown-item" @click="logout">
-                <i class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
-                <span class="align-middle" style="z-index:4" data-key="t-logout">Logout</span>
+                <i
+                  class="mdi mdi-logout text-muted fs-16 align-middle me-1"
+                ></i>
+                <span
+                  class="align-middle"
+                  style="z-index: 4"
+                  data-key="t-logout"
+                  >Logout</span
+                >
               </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-  
   </header>
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted } from "vue";
 import { authService } from "../../services/Company/Auth";
 
 export default {
@@ -92,7 +99,7 @@ export default {
   },
   computed: {
     profileImageUrl() {
-      return `${this.baseUrl}${this.user?.profileImage || ''}`;
+      return `${this.baseUrl}${this.user?.profileImage || ""}`;
     },
   },
   mounted() {
@@ -107,16 +114,19 @@ export default {
     async logout() {
       try {
         await authService.logout();
+
+        this.$emit("user-logged-out");
+
+        this.$router.push("/insurance_company");
       } catch (error) {
-        console.error('Logout failed:', error);
-        this.errorMessage = 'Logout failed. Please try again.';
+        console.error("Logout failed:", error);
+        this.errorMessage = "Logout failed. Please try again.";
       }
     },
   },
 };
 </script>
 <style scoped>
-
 .clock {
   display: flex;
   align-items: center;
@@ -126,20 +136,18 @@ export default {
 
 .clock p {
   margin: 0;
-
 }
-.welcome_title{
+.welcome_title {
   font-size: 20px;
 }
-@media (max-width:500px) {
-  .welcome_title{
+@media (max-width: 500px) {
+  .welcome_title {
     font-size: 15px;
   }
-  .clock p{
+  .clock p {
     font-size: 12.5px;
   }
   .clock i {
-    
     font-size: 13.5px;
   }
 }
@@ -147,11 +155,10 @@ export default {
   color: #1c3b8c;
   font-size: 24;
 }
-#page-topbar{
-width: 100%;
+#page-topbar {
+  width: 100%;
 
-position: static;
-
+  position: static;
 }
 
 .no-report-container {
@@ -163,7 +170,7 @@ position: static;
   background-color: #f9f9f9; /* Light gray background */
   text-align: center;
   color: #555; /* Muted text color */
-  font-family: 'Arial', sans-serif;
+  font-family: "Arial", sans-serif;
 }
 
 .no-report-message {
@@ -179,19 +186,19 @@ position: static;
 
 .no-report-icon {
   font-size: 60px; /* Large icon */
-  color: #007BFF; /* Blue color */
+  color: #007bff; /* Blue color */
   margin-bottom: 20px;
   animation: bounce 1.5s infinite; /* Add subtle animation */
 }
 
 /* Bounce animation for the icon */
 @keyframes bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
     transform: translateY(-10px);
   }
 }
-
 </style>

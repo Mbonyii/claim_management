@@ -66,16 +66,6 @@
         <span class="link-name"> Salvages </span>
       </router-link>
 
-      <router-link
-        to="/insurance_company/dashboard/review-bids"
-        class="nav-link"
-        exact-active-class="active"
-      >
-        <div class="icon-container">
-          <i class="ri-auction-line align-middle"></i>
-        </div>
-        <span class="link-name"> Bids </span>
-      </router-link>
 
       <router-link
         to="/insurance_company/dashboard/salvages/purchases"
