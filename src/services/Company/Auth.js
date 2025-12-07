@@ -62,13 +62,13 @@ export const authService = {
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    withCredentials: true, // Ensures cookies are sent with the request
+                    withCredentials: true,
                 }
             );
             return response.data;
         } catch (error) {
             console.error("Logout failed:", error);
-            throw error; // Propagate error to the calling function
+            throw error;
         }
     },
 
